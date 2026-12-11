@@ -1,0 +1,308 @@
+{%- macro severity(level) -%}
+  {% if level is none %}<span class="muted">—</span>{% else %}
+  <span class="pill s{{ level }}"><i></i>{{ severities[level] }}</span>
+  {% endif %}
+{%- endmacro -%}
+{%- macro endpoint(finding) -%}
+  {% if finding.port == 0 %}Host-level
+  {% elif finding.port is none %}—
+  {% else %}{{ finding.port }}{% if finding.protocol %}/{{ finding.protocol }}{% endif %}
+  {% endif %}
+{%- endmacro -%}
+{%- macro scores(finding) -%}
+  {% if finding.cvss %}<span>CVSS {{ finding.cvss[0] }} · <b>{{ "%.1f"|format(finding.cvss[1]) }}</b></span>{% endif %}
+  {% if finding.vpr is not none %}<span>VPR · <b>{{ "%.1f"|format(finding.vpr) }}</b></span>{% endif %}
+  {% if not finding.cvss and finding.vpr is none %}<span class="muted">—</span>{% endif %}
+{%- endmacro -%}
+{%- macro plugin_table(rows, filterable=false) -%}
+<div class="table-wrap">
+  <table>
+    <thead><tr>
+      <th scope="col">Plugin</th><th scope="col">Highest severity</th>
+      <th scope="col" class="numeric">Assets</th><th scope="col" class="numeric">Instances</th>
+    </tr></thead>
+    <tbody>
+      {% for plugin in rows %}
+      <tr{% if filterable %} data-row data-levels="{{ plugin.levels|join(' ') }}" data-extra-search="{{ plugin.cves|join(' ') }}{% if not plugin.id %}{% for asset, finding in plugin.occurrences %} {{ finding.name }}{% endfor %}{% endif %}"{% endif %}>
+        <th scope="row">
+          <a class="table-link" href="#plugin-{{ plugin.id or 'unidentified' }}">{{ plugin.name }}</a>
+          {% if plugin.id %}<small class="row-meta">#{{ plugin.id }}{% if plugin.family %} · {{ plugin.family }}{% endif %}</small>{% endif %}
+        </th>
+        <td>{{ severity(plugin.max_level) }}</td>
+        <td class="numeric">{{ plugin.asset_count }}</td>
+        <td class="numeric">{{ plugin.occurrences|length }}</td>
+      </tr>
+      {% else %}
+      <tr><td class="empty" colspan="4">No plugins in this view.</td></tr>
+      {% endfor %}
+      {% if filterable %}<tr data-empty hidden><td class="empty" colspan="4">No plugins match the filters.</td></tr>{% endif %}
+    </tbody>
+  </table>
+</div>
+{%- endmacro -%}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+  <title>{{ scan.name }} · Nessus Scan Report</title>
+  <style>{% include "report.css" %}</style>
+</head>
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="#overview" aria-label="Nessus Scan Report overview">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span>Nessus<span class="brand-sub">Scan Report</span></span>
+    </a>
+    <nav aria-label="Report navigation">
+      <a href="#overview" data-nav aria-current="page"><i class="nav-icon overview-icon" aria-hidden="true"></i>Overview</a>
+      <a href="#assets" data-nav><i class="nav-icon assets-icon" aria-hidden="true"></i>Assets</a>
+      <a href="#vulnerabilities" data-nav><i class="nav-icon findings-icon" aria-hidden="true"></i>Vulnerabilities</a>
+    </nav>
+    <div class="sidebar-footer">
+      <span class="offline-dot" aria-hidden="true"></span>
+      Local HTML report
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar"><span class="format">NESSUS XML</span><span class="source-name">{{ scan.source }}</span></div>
+
+    <section class="pane" id="overview" data-pane="overview" aria-labelledby="overview-title">
+      <header class="page-header">
+        <div><h1 id="overview-title" tabindex="-1">Scan overview</h1><p>{{ scan.name }}</p></div>
+        <a class="button primary" href="#assets">Browse assets <span aria-hidden="true">→</span></a>
+      </header>
+
+      <div class="metrics" aria-label="Scan totals">
+        <div class="metric">
+          <div class="metric-label"><span class="metric-icon purple" aria-hidden="true">▦</span>Assets in export</div>
+          <strong>{{ assets|length }}</strong><small>Reported hosts</small>
+        </div>
+        <div class="metric">
+          <div class="metric-label"><span class="metric-icon blue" aria-hidden="true">≡</span>Vulnerability instances</div>
+          <strong>{{ risk_count }}</strong><small>Low through Critical</small>
+        </div>
+        <div class="metric">
+          <div class="metric-label"><span class="metric-icon orange" aria-hidden="true">◎</span>Affected assets</div>
+          <strong>{{ affected_count }}</strong><small>With at least one vulnerability</small>
+        </div>
+        <div class="metric">
+          <div class="metric-label"><span class="metric-icon red" aria-hidden="true">!</span>High &amp; Critical</div>
+          <strong>{{ priority_count }}</strong><small>Vulnerability instances</small>
+        </div>
+      </div>
+
+      <div class="overview-grid">
+        <section class="card severity-card" aria-labelledby="severity-title">
+          <header class="card-header">
+            <h2 id="severity-title">Severity distribution</h2>
+            <p>All finding instances by Nessus severity</p>
+          </header>
+          <div class="distribution">
+            {% set active_segments = distribution|selectattr("count")|list %}
+            <div class="donut" aria-hidden="true"{% if total %} style="--ring: conic-gradient(
+              {%- for segment in active_segments -%}
+                var(--chart-{{ segment.level }}) {{ "%.6f"|format(segment.start) }}% {{ "%.6f"|format(segment.end) }}%{{ ', ' if not loop.last }}
+              {%- endfor -%}
+              )"{% endif %}>
+              <div><strong>{{ total }}</strong><span>Findings</span></div>
+            </div>
+            <ul class="legend">
+              {% for segment in distribution if segment.level or segment.count %}
+              <li><i class="dot dot-{{ segment.level }}"></i><span>{{ severities[segment.level] }}</span><strong>{{ segment.count }}</strong></li>
+              {% endfor %}
+            </ul>
+          </div>
+        </section>
+
+        <section class="card scope-card" aria-labelledby="scope-title">
+          <header class="card-header">
+            <h2 id="scope-title">Scan details</h2>
+            <p>Coverage and grouping within this export</p>
+          </header>
+          <dl class="scope-list">
+            <div><dt>Plugin groups</dt><dd>{{ plugin_count }}</dd></div>
+            <div><dt>Assets with OS data</dt><dd>{{ assets|selectattr("asset.os")|list|length }} / {{ assets|length }}</dd></div>
+            <div><dt>Informational instances</dt><dd>{{ info_count }}</dd></div>
+            <div><dt>Unknown severity</dt><dd>{{ unknown_count }}</dd></div>
+          </dl>
+        </section>
+      </div>
+
+      <section class="card" aria-labelledby="top-title">
+        <header class="card-header split">
+          <div><h2 id="top-title">Top vulnerability plugins</h2><p>Ranked by highest severity, assets and instances</p></div>
+          <a class="text-link" href="#vulnerabilities">View all plugins <span aria-hidden="true">→</span></a>
+        </header>
+        {{ plugin_table(top_plugins) }}
+      </section>
+    </section>
+
+    <section class="pane" id="assets" data-pane="assets" data-list aria-labelledby="assets-title">
+      <header class="page-header">
+        <div><h1 id="assets-title" tabindex="-1">Asset overview</h1><p>Hosts as observed in this Nessus export</p></div>
+        <span class="count">{{ assets|length }} assets</span>
+      </header>
+
+      <div class="card">
+        {% if assets %}
+        <form class="filters" data-filter hidden>
+          <label>Search assets<input type="search" placeholder="Hostname, IP or OS" data-search></label>
+          <label>Vulnerabilities<select data-select>
+            <option value="">All assets</option>
+            <option value="affected">Has vulnerabilities</option>
+            <option value="priority">Has High or Critical</option>
+            <option value="zero">No Low–Critical finding</option>
+          </select></label>
+          <button type="reset" class="button secondary">Reset</button>
+          <output data-result aria-live="polite"></output>
+        </form>
+        {% endif %}
+        <div class="table-wrap">
+          <table>
+            <thead><tr>
+              <th scope="col">Asset</th><th scope="col">Operating system</th><th scope="col">Highest severity</th>
+              <th scope="col" class="numeric">Vulnerabilities</th><th scope="col" class="numeric">High / Critical</th>
+            </tr></thead>
+            <tbody>
+              {% for row in assets %}
+              <tr data-row data-levels="{{ 'affected' if row.risk_count else 'zero' }}{{ ' priority' if row.priority_count }}" data-extra-search="{{ row.asset.target }}">
+                <th scope="row">
+                  <a class="table-link" href="#asset-{{ row.asset.id }}">{{ row.asset.name }}</a>
+                  {% if row.asset.ip and row.asset.ip != row.asset.name %}<small class="row-meta">{{ row.asset.ip }}</small>{% endif %}
+                </th>
+                <td>{{ row.asset.os or "—" }}</td>
+                <td>{{ severity(row.max_level) }}</td>
+                <td class="numeric">{{ row.risk_count }}</td>
+                <td class="numeric">{{ row.priority_count }}</td>
+              </tr>
+              {% else %}
+              <tr><td class="empty" colspan="5">This report has no hosts.</td></tr>
+              {% endfor %}
+              <tr data-empty hidden><td class="empty" colspan="5">No assets match the filters.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="pane" id="vulnerabilities" data-pane="vulnerabilities" data-list aria-labelledby="vulnerabilities-title">
+      <header class="page-header">
+        <div><h1 id="vulnerabilities-title" tabindex="-1">Vulnerability overview</h1><p>Findings grouped by Nessus plugin ID{% if unidentified_count %} · {{ unidentified_count }} instances without a plugin ID{% endif %}</p></div>
+        <span class="count">{{ plugin_count }} plugins</span>
+      </header>
+      <div class="card">
+        {% if plugins %}
+        <form class="filters" data-filter hidden>
+          <label>Search plugins<input type="search" placeholder="Plugin, family, ID or CVE" data-search></label>
+          <label>Observed severity<select data-select>
+            <option value="">All severities</option>
+            {% for segment in distribution if segment.count %}
+            <option value="{{ segment.level }}">{{ severities[segment.level] }}</option>
+            {% endfor %}
+          </select></label>
+          <button type="reset" class="button secondary">Reset</button>
+          <output data-result aria-live="polite"></output>
+        </form>
+        {% endif %}
+        {{ plugin_table(plugins, true) }}
+      </div>
+    </section>
+
+    {% for row in assets %}
+    {% set asset = row.asset %}
+    <section class="pane" id="asset-{{ asset.id }}" data-pane="assets" aria-labelledby="asset-title-{{ asset.id }}">
+      <a class="back-link" href="#assets"><span aria-hidden="true">←</span> All assets</a>
+      <header class="page-header">
+        <div><h1 id="asset-title-{{ asset.id }}" tabindex="-1">{{ asset.name }}</h1><p>Asset details{% if asset.ip and asset.ip != asset.name %} · {{ asset.ip }}{% endif %}</p></div>
+        {{ severity(row.max_level) }}
+      </header>
+      <div class="overview-grid detail-grid">
+        <section class="card" aria-label="Host properties">
+          <header class="card-header"><h2>Host properties</h2></header>
+          <dl class="scope-list">
+            <div><dt>Target</dt><dd>{{ asset.target or "—" }}</dd></div>
+            <div><dt>IP address</dt><dd>{{ asset.ip or "—" }}</dd></div>
+            <div><dt>Operating system</dt><dd>{{ asset.os or "—" }}</dd></div>
+            <div><dt>System type</dt><dd>{{ asset.system_type or "—" }}</dd></div>
+            <div><dt>Credentialed scan</dt><dd>{{ asset.credentialed or "—" }}</dd></div>
+            <div><dt>Host scan started</dt><dd>{{ asset.started or "—" }}</dd></div>
+            <div><dt>Host scan finished</dt><dd>{{ asset.finished or "—" }}</dd></div>
+          </dl>
+        </section>
+        <section class="card" aria-label="Observed endpoints">
+          <header class="card-header">
+            <h2>Observed endpoints</h2><p>Nonzero ports referenced by findings</p>
+          </header>
+          {% if row.services %}
+          <ul class="endpoints">
+            {% for port, protocol, service in row.services %}
+            <li><code>{{ port }}{% if protocol %}/{{ protocol }}{% endif %}</code> <span>{{ service or "—" }}</span></li>
+            {% endfor %}
+          </ul>
+          {% else %}
+          <p class="empty">No port-level findings.</p>
+          {% endif %}
+        </section>
+      </div>
+      <section class="card" aria-label="Findings on this asset">
+        <header class="card-header"><h2>Findings on this asset</h2><p>{{ row.findings|length }} instances · {{ row.risk_count }} Low–Critical</p></header>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">Plugin</th><th scope="col">Severity</th><th scope="col">Endpoint</th><th scope="col">Scores</th></tr></thead>
+            <tbody>
+              {% for finding in row.findings %}
+              <tr>
+                <th scope="row"><a class="table-link" href="#plugin-{{ finding.plugin_id or 'unidentified' }}">{{ finding.name or ("Plugin " ~ finding.plugin_id if finding.plugin_id else "Unidentified finding") }}</a>{% if finding.plugin_id %}<small class="row-meta">#{{ finding.plugin_id }}</small>{% endif %}</th>
+                <td>{{ severity(finding.severity) }}</td>
+                <td class="mono">{{ endpoint(finding) }}</td><td class="scores">{{ scores(finding) }}</td>
+              </tr>
+              {% else %}
+              <tr><td class="empty" colspan="4">No findings on this asset.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+    {% endfor %}
+
+    {% for plugin in plugins %}
+    <section class="pane" id="plugin-{{ plugin.id or 'unidentified' }}" data-pane="vulnerabilities" aria-labelledby="plugin-title-{{ plugin.id or 'unidentified' }}">
+      <a class="back-link" href="#vulnerabilities"><span aria-hidden="true">←</span> All plugins</a>
+      <header class="page-header">
+        <div><h1 id="plugin-title-{{ plugin.id or 'unidentified' }}" tabindex="-1">{{ plugin.name }}</h1>{% if plugin.id %}<p>Plugin #{{ plugin.id }}{% if plugin.family %} · {{ plugin.family }}{% endif %}</p>{% endif %}</div>
+        {{ severity(plugin.max_level) }}
+      </header>
+      {% if plugin.synopsis or plugin.solution or plugin.cves %}
+      <section class="card plugin-description" aria-label="Plugin information">
+        {% if plugin.synopsis %}<h2>Synopsis</h2><p>{{ plugin.synopsis }}</p>{% endif %}
+        {% if plugin.solution %}<h2>Remediation</h2><p>{{ plugin.solution }}</p>{% endif %}
+        {% if plugin.cves %}<h2>CVEs</h2><ul class="references">{% for cve in plugin.cves %}<li>{{ cve }}</li>{% endfor %}</ul>{% endif %}
+      </section>
+      {% endif %}
+      <section class="card" aria-label="Assets with this finding">
+        <header class="card-header"><h2>Assets with this finding</h2><p>{{ plugin.asset_count }} assets · {{ plugin.occurrences|length }} finding instances</p></header>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">Asset</th><th scope="col">Severity</th><th scope="col">Endpoint</th><th scope="col">Scores</th></tr></thead>
+            <tbody>
+              {% for asset, finding in plugin.occurrences %}
+              <tr>
+                <th scope="row"><a class="table-link" href="#asset-{{ asset.id }}">{{ asset.name }}</a>{% if not plugin.id and finding.name %}<small class="row-meta">{{ finding.name }}</small>{% endif %}</th>
+                <td>{{ severity(finding.severity) }}</td>
+                <td class="mono">{{ endpoint(finding) }}</td><td class="scores">{{ scores(finding) }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+    {% endfor %}
+  </main>
+  <script>{% include "report.js" %}</script>
+</body>
+</html>

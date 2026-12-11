@@ -1,0 +1,341 @@
+"""Generate an offline HTML report from a NessusClientData_v2 export."""
+
+from __future__ import annotations
+
+import argparse
+from collections import Counter, defaultdict
+from dataclasses import dataclass
+from ipaddress import ip_address
+from pathlib import Path
+import re
+import sys
+from tempfile import NamedTemporaryFile
+from xml.etree.ElementTree import Element, ParseError
+
+from defusedxml.ElementTree import iterparse
+from defusedxml.common import DefusedXmlException
+from jinja2 import Environment, FileSystemLoader, StrictUndefined
+
+
+SEVERITIES = ("Unknown", "Info", "Low", "Medium", "High", "Critical")
+VULNERABILITY_LEVELS = range(2, len(SEVERITIES))
+CVE_PATTERN = re.compile(r"\bCVE-\d{4}-\d{4,}\b", re.IGNORECASE)
+
+
+@dataclass(frozen=True)
+class Finding:
+    """One ReportItem. Identical records still represent separate export rows."""
+
+    plugin_id: int | None
+    name: str
+    family: str
+    severity: int
+    port: int | None
+    protocol: str
+    service: str
+    cves: tuple[str, ...]
+    synopsis: str
+    solution: str
+    cvss: tuple[str, float] | None
+    vpr: float | None
+
+
+@dataclass(frozen=True)
+class Asset:
+    """One ReportHost. Its identifier is local to this report."""
+
+    id: int
+    name: str
+    ip: str
+    target: str
+    os: str
+    system_type: str
+    credentialed: str
+    started: str
+    finished: str
+    findings: tuple[Finding, ...]
+
+
+@dataclass(frozen=True)
+class Scan:
+    name: str
+    source: str
+    assets: tuple[Asset, ...]
+
+
+def field(element: Element, *names: str) -> str:
+    for name in names:
+        value = (element.findtext(name) or "").strip()
+        if value:
+            return value
+    return ""
+
+
+def integer(value: str, minimum: int, maximum: int) -> int | None:
+    if re.fullmatch(r"[0-9]{1,12}", value):
+        number = int(value)
+        if minimum <= number <= maximum:
+            return number
+    return None
+
+
+def score(value: str) -> float | None:
+    try:
+        number = float(value)
+    except ValueError:
+        return None
+    return number if 0 <= number <= 10 else None
+
+
+def read_finding(item: Element) -> Finding:
+    plugin_id = integer(item.get("pluginID", ""), 1, 999_999_999_999)
+    severity = integer(item.get("severity", ""), 0, 4)
+    cvss = None
+    for version, tag in (
+        ("4.0", "cvss4_base_score"),
+        ("3.x", "cvss3_base_score"),
+        ("2.0", "cvss_base_score"),
+    ):
+        value = score(field(item, tag))
+        if value is not None:
+            cvss = (version, value)
+            break
+
+    cves = {
+        identifier.upper()
+        for tag in item.findall("cve")
+        for identifier in CVE_PATTERN.findall(tag.text or "")
+    }
+    vpr = score(field(item, "vpr_score"))
+    if vpr is None:
+        vpr = score(field(item, "vulnerability_priority_rating"))
+
+    return Finding(
+        plugin_id=plugin_id,
+        name=item.get("pluginName", "").strip() or field(item, "plugin_name"),
+        family=item.get("pluginFamily", "").strip(),
+        severity=severity + 1 if severity is not None else 0,
+        port=integer(item.get("port", ""), 0, 65_535),
+        protocol=item.get("protocol", "").strip().lower(),
+        service=item.get("svc_name", "").strip(),
+        cves=tuple(sorted(cves)),
+        synopsis=field(item, "synopsis"),
+        solution=field(item, "solution"),
+        cvss=cvss,
+        vpr=vpr,
+    )
+
+
+def read_asset(host: Element, asset_id: int) -> Asset:
+    properties = {
+        tag.get("name"): (tag.text or "").strip()
+        for tag in host.findall("HostProperties/tag")
+    }
+    target = host.get("name", "").strip()
+    ip = ""
+    for candidate in (properties.get("host-ip", ""), target):
+        try:
+            ip = str(ip_address(candidate))
+            break
+        except ValueError:
+            continue
+
+    name = properties.get("host-fqdn") or properties.get("hostname") or target
+    return Asset(
+        id=asset_id,
+        name=name or ip or f"Asset {asset_id}",
+        ip=ip,
+        target=target,
+        os=properties.get("operating-system") or properties.get("os", ""),
+        system_type=properties.get("system-type", ""),
+        credentialed=properties.get("Credentialed_Scan", ""),
+        started=properties.get("HOST_START", ""),
+        finished=properties.get("HOST_END", ""),
+        findings=tuple(read_finding(item) for item in host.findall("ReportItem")),
+    )
+
+
+def parse_scan(source: Path, report_number: int | None = None) -> Scan:
+    """Read one direct Report, releasing each processed host from the XML tree."""
+    stack: list[Element] = []
+    report_count = 0
+    selected = report_number or 1
+    name = ""
+    assets: list[Asset] = []
+
+    with source.open("rb") as stream:
+        for event, node in iterparse(stream, ("start", "end"), forbid_dtd=True):
+            if event == "start":
+                stack.append(node)
+                if len(stack) == 1 and node.tag != "NessusClientData_v2":
+                    raise ValueError("Expected a NessusClientData_v2 export.")
+                if len(stack) == 2 and node.tag == "Report":
+                    report_count += 1
+                    if report_count == selected:
+                        name = node.get("name", "").strip()
+                continue
+
+            if len(stack) == 3:
+                parent = stack[-2]
+                if parent.tag == "Report" and report_count == selected:
+                    if node.tag == "ReportHost":
+                        assets.append(read_asset(node, len(assets) + 1))
+                parent.remove(node)
+            if len(stack) == 2:
+                stack[0].remove(node)
+            stack.pop()
+
+    if not report_count:
+        raise ValueError("The export contains no Report element.")
+    if report_number is None and report_count > 1:
+        raise ValueError(f"The export contains {report_count} reports. Select one with --report N.")
+    if selected > report_count:
+        raise ValueError(f"Report {selected} does not exist. The export contains {report_count}.")
+    return Scan(name or source.stem, source.name, tuple(assets))
+
+
+def asset_view(asset: Asset) -> dict:
+    levels = Counter(finding.severity for finding in asset.findings)
+    services: dict[tuple[int, str], set[str]] = defaultdict(set)
+    for finding in asset.findings:
+        if finding.port:
+            labels = services[finding.port, finding.protocol]
+            if finding.service:
+                labels.add(finding.service)
+
+    return {
+        "asset": asset,
+        "max_level": max(levels, default=None),
+        "risk_count": sum(levels[level] for level in VULNERABILITY_LEVELS),
+        "priority_count": levels[4] + levels[5],
+        "services": [
+            (port, protocol, ", ".join(sorted(names)))
+            for (port, protocol), names in sorted(services.items())
+        ],
+        "findings": sorted(asset.findings, key=lambda finding: -finding.severity),
+    }
+
+
+def plugin_view(plugin_id: int | None, occurrences: list[tuple[Asset, Finding]]) -> dict:
+    ordered = sorted(occurrences, key=lambda pair: -pair[1].severity)
+    findings = [finding for _, finding in ordered]
+    levels = sorted({finding.severity for finding in findings}, reverse=True)
+    view = {
+        "id": plugin_id,
+        "name": "Findings without a plugin ID",
+        "family": "",
+        "synopsis": "",
+        "solution": "",
+        "cves": sorted({cve for finding in findings for cve in finding.cves}),
+        "occurrences": ordered,
+        "asset_count": len({asset.id for asset, _ in ordered}),
+        "levels": levels,
+        "max_level": levels[0],
+    }
+    if plugin_id is not None:
+        view["name"] = next((finding.name for finding in findings if finding.name), f"Plugin {plugin_id}")
+        for attribute in ("family", "synopsis", "solution"):
+            view[attribute] = next(
+                (value for finding in findings if (value := getattr(finding, attribute))), ""
+            )
+    return view
+
+
+def report_view(scan: Scan) -> dict:
+    occurrences: dict[int, list[tuple[Asset, Finding]]] = defaultdict(list)
+    unidentified: list[tuple[Asset, Finding]] = []
+    totals: Counter[int] = Counter()
+    assets = sorted(
+        (asset_view(asset) for asset in scan.assets),
+        key=lambda row: (-row["priority_count"], -row["risk_count"], row["asset"].name.casefold()),
+    )
+    for row in assets:
+        for finding in row["findings"]:
+            matching = unidentified if finding.plugin_id is None else occurrences[finding.plugin_id]
+            matching.append((row["asset"], finding))
+            totals[finding.severity] += 1
+
+    plugins = sorted(
+        (plugin_view(plugin_id, items) for plugin_id, items in occurrences.items()),
+        key=lambda row: (-row["max_level"], -row["asset_count"], -len(row["occurrences"]), row["id"]),
+    )
+    top_plugins = [row for row in plugins if row["max_level"] in VULNERABILITY_LEVELS][:5]
+    if unidentified:
+        plugins.append(plugin_view(None, unidentified))
+    total = sum(totals.values())
+    distribution = []
+    cumulative = 0
+    for level in reversed(range(len(SEVERITIES))):
+        count = totals[level]
+        start = 100 * cumulative / total if total else 0
+        cumulative += count
+        end = 100 * cumulative / total if total else 0
+        distribution.append({"level": level, "count": count, "start": start, "end": end})
+
+    return {
+        "scan": scan,
+        "assets": assets,
+        "plugins": plugins,
+        "plugin_count": len(occurrences),
+        "unidentified_count": len(unidentified),
+        "top_plugins": top_plugins,
+        "info_count": totals[1],
+        "unknown_count": totals[0],
+        "distribution": distribution,
+        "total": total,
+        "risk_count": sum(totals[level] for level in VULNERABILITY_LEVELS),
+        "affected_count": sum(row["risk_count"] > 0 for row in assets),
+        "priority_count": totals[4] + totals[5],
+        "severities": SEVERITIES,
+    }
+
+
+def write_report(scan: Scan, output: Path) -> None:
+    environment = Environment(
+        loader=FileSystemLoader(Path(__file__).resolve().parent),
+        autoescape=True,
+        undefined=StrictUndefined,
+        trim_blocks=True,
+        lstrip_blocks=True,
+    )
+    template = environment.get_template("report.html.j2")
+    temporary_path = None
+    try:
+        with NamedTemporaryFile(
+            mode="w", encoding="utf-8", newline="\n", dir=output.parent, delete=False
+        ) as stream:
+            temporary_path = Path(stream.name)
+            template.stream(**report_view(scan)).dump(stream)
+        temporary_path.replace(output)
+    finally:
+        if temporary_path is not None:
+            temporary_path.unlink(missing_ok=True)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("source", type=Path, help="Nessus XML export")
+    parser.add_argument("-o", "--output", type=Path, help="HTML destination (default: source with .html)")
+    parser.add_argument("--report", type=int, help="1-based Report index in a multi-report export")
+    args = parser.parse_args()
+    output = args.output or args.source.with_suffix(".html")
+
+    try:
+        if args.report is not None and args.report < 1:
+            raise ValueError("--report must be at least 1.")
+        if args.source.resolve() == output.resolve() or (
+            output.exists() and args.source.samefile(output)
+        ):
+            raise ValueError("The input and output must be different files.")
+        scan = parse_scan(args.source, args.report)
+        write_report(scan, output)
+    except (OSError, ValueError, ParseError, DefusedXmlException) as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return 1
+
+    print(f"{output} ({len(scan.assets)} assets)")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
