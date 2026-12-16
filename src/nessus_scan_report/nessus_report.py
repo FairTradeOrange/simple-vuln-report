@@ -3,21 +3,21 @@
 from __future__ import annotations
 
 import argparse
+import re
+import sys
 from collections import Counter, defaultdict
 from dataclasses import dataclass
 from ipaddress import ip_address
 from pathlib import Path
-import re
-import sys
 from tempfile import NamedTemporaryFile
 from xml.etree.ElementTree import Element, ParseError
 
-from defusedxml.ElementTree import iterparse
 from defusedxml.common import DefusedXmlException
+from defusedxml.ElementTree import iterparse
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
 
-
 SEVERITIES = ("Unknown", "Info", "Low", "Medium", "High", "Critical")
+CRITICALITY = ("Low", "Medium", "High", "Critical")
 VULNERABILITY_LEVELS = range(2, len(SEVERITIES))
 CVE_PATTERN = re.compile(r"\bCVE-\d{4}-\d{4,}\b", re.IGNORECASE)
 
@@ -262,10 +262,14 @@ def report_view(scan: Scan) -> dict:
     top_plugins = [row for row in plugins if row["max_level"] in VULNERABILITY_LEVELS][:5]
     if unidentified:
         plugins.append(plugin_view(None, unidentified))
-    total = sum(totals.values())
+    total = sum(totals.values())-totals[1]
+
+    # Severity Distribution
+    # ---------------------
     distribution = []
     cumulative = 0
-    for level in reversed(range(len(SEVERITIES))):
+    #for level in reversed(range(len(SEVERITIES))):
+    for level in reversed(VULNERABILITY_LEVELS):
         count = totals[level]
         start = 100 * cumulative / total if total else 0
         cumulative += count

@@ -5,12 +5,12 @@
   --ink: #1c2131;
   --muted: #596477;
   --line: #e4e7ef;
-  --accent: #5542bd;
-  --accent-hover: #4331a6;
+  --accent: #3d6a85;
+  --accent-hover: #317ba6;
   --sidebar: #181b2b;
   --chart-0: #687087;
   --chart-1: #96a4c4;
-  --chart-2: #6b59d3;
+  --chart-2: #5992d3;
   --chart-3: #edac47;
   --chart-4: #e37845;
   --chart-5: #cf526e;
@@ -24,7 +24,7 @@
 body { margin: 0; }
 a { color: inherit; }
 button, input, select { font: inherit; }
-:focus-visible { outline: 2px solid #735de0; outline-offset: 3px; }
+:focus-visible { outline: 2px solid #5db0e0; outline-offset: 3px; }
 
 .sidebar {
   position: fixed;
@@ -59,7 +59,7 @@ button, input, select { font: inherit; }
   height: 41px;
   border-radius: 12px;
   color: #fff;
-  background: #6e55df;
+  background: #144b79;
 }
 
 .brand-mark i {
@@ -100,15 +100,15 @@ button, input, select { font: inherit; }
 
 .sidebar nav a[aria-current] {
   color: #f3efff;
-  border-color: #494066;
-  background: #36304e;
+  border-color: #336e75;
+  background: #1c4668;
 }
 
 .nav-icon {
   position: relative;
   flex: 0 0 16px;
   height: 16px;
-  color: #b9aaf8;
+  color: #1a8396;
   border: 1.5px solid currentColor;
   border-radius: 4px;
 }
@@ -140,7 +140,7 @@ button, input, select { font: inherit; }
 .offline-dot {
   width: 7px;
   height: 7px;
-  background: #9c87ff;
+  background: #2f9c9c;
   border-radius: 50%;
 }
 
