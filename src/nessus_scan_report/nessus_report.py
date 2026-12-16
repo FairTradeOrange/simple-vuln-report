@@ -10,11 +10,13 @@ from dataclasses import dataclass
 from ipaddress import ip_address
 from pathlib import Path
 from tempfile import NamedTemporaryFile
+from typing import cast
 from xml.etree.ElementTree import Element, ParseError
 
 from defusedxml.common import DefusedXmlException
 from defusedxml.ElementTree import iterparse
-from jinja2 import Environment, FileSystemLoader,PackageLoader, StrictUndefined
+from jinja2 import Environment, PackageLoader, StrictUndefined
+
 from nessus_scan_report.config import PROJ_ROOT
 
 SEVERITIES = ("Unknown", "Info", "Low", "Medium", "High", "Critical")
@@ -340,7 +342,7 @@ def technology_view(assets: list[dict]) -> list[dict]:
         }
         for name, data in tech_assets.items()
     ]
-    technologies.sort(key=lambda t: (-t["asset_count"], t["name"].casefold()))
+    technologies.sort(key=lambda t: (-cast(int, t["asset_count"]), cast(str, t["name"]).casefold()))
     return technologies
 
 

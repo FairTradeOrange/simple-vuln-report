@@ -5,3 +5,4 @@ output/*.html
 quickcommand.txt
 .env
 **__pycache__**
+.venv
