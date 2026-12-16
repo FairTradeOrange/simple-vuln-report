@@ -415,6 +415,20 @@ tbody tr:hover { background: #faf9ff; }
 .plugin-description { margin-bottom: 18px; padding: 18px 20px; }
 .plugin-description h2:not(:first-child) { margin-top: 15px; }
 .plugin-description p { margin-top: 5px; white-space: pre-line; overflow-wrap: anywhere; color: var(--muted); }
+.detail-links, .finding-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; }
+.detail-links { justify-content: space-between; }
+.finding-meta { margin: 10px 0; color: var(--muted); font-size: 13px; }
+.finding-meta, .plugin-description h2 { overflow-wrap: anywhere; }
+.plugin-description h3 { margin: 18px 0 6px; font-size: 15px; }
+.plugin-output {
+  margin: 0;
+  padding: 14px;
+  border-radius: 8px;
+  background: var(--canvas);
+  font-size: 13px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
 .references { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
 
 @media (max-width: 1050px) {

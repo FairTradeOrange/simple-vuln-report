@@ -14,6 +14,13 @@
   {% if finding.vpr is not none %}<span>VPR · <b>{{ "%.1f"|format(finding.vpr) }}</b></span>{% endif %}
   {% if not finding.cvss and finding.vpr is none %}<span class="muted">—</span>{% endif %}
 {%- endmacro -%}
+{%- macro detail_id(asset, plugin_id) -%}
+  asset-{{ asset.id }}-plugin-{{ plugin_id or 'unidentified' }}
+{%- endmacro -%}
+{%- macro detail_link(asset, finding) -%}
+  <td><a class="text-link" href="#{{ detail_id(asset, finding.plugin_id) }}"
+         aria-label="Details for {{ asset.name }} · {{ 'Plugin #' ~ finding.plugin_id if finding.plugin_id else 'Findings without a plugin ID' }}">Details <span aria-hidden="true">→</span></a></td>
+{%- endmacro -%}
 {%- macro plugin_table(rows, filterable=false) -%}
 <div class="table-wrap">
   <table>
@@ -289,22 +296,61 @@
         <header class="card-header"><h2>Findings on this asset</h2><p>{{ row.findings|length }} instances · {{ row.risk_count }} Low–Critical</p></header>
         <div class="table-wrap">
           <table>
-            <thead><tr><th scope="col">Plugin</th><th scope="col">Severity</th><th scope="col">Endpoint</th><th scope="col">Scores</th></tr></thead>
+            <thead><tr><th scope="col">Plugin</th><th scope="col">Host findings</th><th scope="col">Severity</th><th scope="col">Endpoint</th><th scope="col">Scores</th></tr></thead>
             <tbody>
               {% for finding in row.findings %}
               <tr>
                 <th scope="row"><a class="table-link" href="#plugin-{{ finding.plugin_id or 'unidentified' }}">{{ finding.name or ("Plugin " ~ finding.plugin_id if finding.plugin_id else "Unidentified finding") }}</a>{% if finding.plugin_id %}<small class="row-meta">#{{ finding.plugin_id }}</small>{% endif %}</th>
+                {{ detail_link(asset, finding) }}
                 <td>{{ severity(finding.severity) }}</td>
                 <td class="mono">{{ endpoint(finding) }}</td><td class="scores">{{ scores(finding) }}</td>
               </tr>
               {% else %}
-              <tr><td class="empty" colspan="4">No findings on this asset.</td></tr>
+              <tr><td class="empty" colspan="5">No findings on this asset.</td></tr>
               {% endfor %}
             </tbody>
           </table>
         </div>
       </section>
     </section>
+
+    {% for plugin_id, findings in row.by_plugin.items() %}
+    {% set pane_id = detail_id(asset, plugin_id) %}
+    <section class="pane" id="{{ pane_id }}" data-pane="vulnerabilities" aria-labelledby="{{ pane_id }}-title">
+      <div class="detail-links">
+        <a class="back-link" href="#plugin-{{ plugin_id or 'unidentified' }}"><span aria-hidden="true">←</span> All affected assets</a>
+        <a class="back-link" href="#asset-{{ asset.id }}">All findings on this asset <span aria-hidden="true">→</span></a>
+      </div>
+      <header class="page-header">
+        <div>
+          <h1 id="{{ pane_id }}-title" tabindex="-1">{{ asset.name }}</h1>
+          <p>{% if asset.ip and asset.ip != asset.name %}{{ asset.ip }} · {% endif %}{{ "Plugin #" ~ plugin_id if plugin_id else "Findings without a plugin ID" }}</p>
+        </div>
+        <span class="count">{{ findings|length }} finding{{ 's' if findings|length != 1 }}</span>
+      </header>
+      {% for finding in findings %}
+      <article class="card plugin-description">
+        <h2>{{ finding.name or ("Plugin " ~ plugin_id if plugin_id else "Unidentified finding") }}</h2>
+        <div class="finding-meta">
+          {{ severity(finding.severity) }}
+          <span class="mono">{{ endpoint(finding) }}{% if finding.service %} · {{ finding.service }}{% endif %}</span>
+          {% if finding.family %}<span>{{ finding.family }}</span>{% endif %}
+          {% if finding.cvss or finding.vpr is not none %}{{ scores(finding) }}{% endif %}
+        </div>
+        {% if finding.synopsis %}<p>{{ finding.synopsis }}</p>{% endif %}
+        <h3>Plugin output</h3>
+        {% if finding.plugin_output.strip() %}
+        <pre class="plugin-output mono">{{ finding.plugin_output }}</pre>
+        {% else %}
+        <p>No plugin output in this export.</p>
+        {% endif %}
+        {% if finding.description %}<h3>Description</h3><p>{{ finding.description }}</p>{% endif %}
+        {% if finding.solution %}<h3>Remediation</h3><p>{{ finding.solution }}</p>{% endif %}
+        {% if finding.cves %}<h3>CVEs</h3><ul class="references">{% for cve in finding.cves %}<li>{{ cve }}</li>{% endfor %}</ul>{% endif %}
+      </article>
+      {% endfor %}
+    </section>
+    {% endfor %}
     {% endfor %}
 
     {% for plugin in plugins %}
@@ -325,11 +371,12 @@
         <header class="card-header"><h2>Assets with this finding</h2><p>{{ plugin.asset_count }} assets · {{ plugin.occurrences|length }} finding instances</p></header>
         <div class="table-wrap">
           <table>
-            <thead><tr><th scope="col">Asset</th><th scope="col">Severity</th><th scope="col">Endpoint</th><th scope="col">Scores</th></tr></thead>
+            <thead><tr><th scope="col">Asset</th><th scope="col">Host findings</th><th scope="col">Severity</th><th scope="col">Endpoint</th><th scope="col">Scores</th></tr></thead>
             <tbody>
               {% for asset, finding in plugin.occurrences %}
               <tr>
                 <th scope="row"><a class="table-link" href="#asset-{{ asset.id }}">{{ asset.name }}</a>{% if not plugin.id and finding.name %}<small class="row-meta">{{ finding.name }}</small>{% endif %}</th>
+                {{ detail_link(asset, finding) }}
                 <td>{{ severity(finding.severity) }}</td>
                 <td class="mono">{{ endpoint(finding) }}</td><td class="scores">{{ scores(finding) }}</td>
               </tr>

@@ -1,9 +1,9 @@
 const navigation = document.querySelectorAll("[data-nav]");
 
 function updateNav() {
-  const hash = location.hash || "#overview";
+  const section = document.querySelector(".pane:target")?.dataset.pane || "overview";
   for (const link of navigation) {
-    if (link.hash === hash) {
+    if (link.hash === "#" + section) {
       link.setAttribute("aria-current", "page");
     } else {
       link.removeAttribute("aria-current");
@@ -34,7 +34,7 @@ for (const list of document.querySelectorAll("[data-list]")) {
     let shown = 0;
     for (const row of rows) {
       const match = terms.every((term) => row.text.includes(term))
-        && (!select.value || row.levels.includes(select.value));
+        && (!select?.value || row.levels.includes(select.value));
       row.element.hidden = !match;
       shown += Number(match);
     }

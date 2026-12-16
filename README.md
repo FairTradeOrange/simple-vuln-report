@@ -28,7 +28,15 @@ python nessus_report.py export.nessus --report 2 -o scan-2-report.html
 
 Wenn `-o` fehlt, wird die Ausgabe neben der Eingabedatei mit der Endung `.html` erstellt. Bei mehreren `Report`-Elementen muss `--report` die Position ab 1 angeben. Eine bestehende Ausgabedatei wird nach erfolgreicher Erstellung ersetzt.
 
-Öffne den Report direkt im Browser. HTML, CSS und JavaScript befinden sich in einer Datei. Navigation und Tabellen bleiben bei deaktiviertem JavaScript als fortlaufendes Dokument verfügbar. Die Suchfelder benötigen JavaScript. Die Oberfläche verwendet englische Bezeichnungen, passend zu den Severity-Angaben aus Nessus.
+Öffne den Report direkt im Browser. HTML, CSS und JavaScript befinden sich in einer Datei. In aktuellen Browsern ist jeweils nur die gewählte Ansicht sichtbar, auch bei deaktiviertem JavaScript. Die Suchfelder benötigen JavaScript. Die Oberfläche verwendet englische Bezeichnungen, passend zu den Severity-Angaben aus Nessus.
+
+### Plugin-Ausgabe für einen Host
+
+Öffne in der Pluginansicht oder in der Befundliste eines Hosts den Link **Details**. Die Ansicht zeigt nur die Treffer dieses Plugins auf diesem Host. Jeder Treffer hat einen eigenen Abschnitt mit Endpunkt, Schweregrad und Plugin-Ausgabe, auch wenn ein Plugin mehrfach auf demselben Port vorkommt.
+
+Für `example_v2.nessus` führt beispielsweise `example.html#asset-1-plugin-24260` direkt zu den beiden Treffern auf dem ersten Host. `#plugin-24260` zeigt alle betroffenen Hosts, `#asset-1` alle Befunde des Hosts. Die Asset-Nummer folgt der Reihenfolge im ausgewählten XML-Report. Befunde ohne gültige Plugin-ID sind pro Host unter `#asset-1-plugin-unidentified` zusammengefasst.
+
+**Bei der Weitergabe beachten** – Die HTML-Datei enthält die Plugin-Ausgaben aller Hosts. Ein Direktlink wählt lediglich die sichtbare Ansicht aus.
 
 ## Zählregeln und Aussagegrenzen
 
