@@ -1,2 +1,4 @@
-./input/*
-./output/*
+input/*
+output/*
+input/*.nessus
+output/*.html
