@@ -309,7 +309,7 @@ def write_report(scan: Scan, output: Path) -> None:
             mode="w", encoding="utf-8", newline="\n", dir=output.parent, delete=False
         ) as stream:
             temporary_path = Path(stream.name)
-            template.stream(**report_view(scan)).dump(stream)
+            stream.write(template.render(**report_view(scan)))
         temporary_path.replace(output)
     finally:
         if temporary_path is not None:
