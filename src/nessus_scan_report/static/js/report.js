@@ -1,25 +1,18 @@
-const panes = Array.from(document.querySelectorAll("[data-pane]"));
 const navigation = document.querySelectorAll("[data-nav]");
 
-function showPane(focusHeading) {
-  const target = document.getElementById(location.hash.slice(1));
-  const active = panes.includes(target) ? target : panes[0];
-
-  for (const pane of panes) {
-    pane.hidden = pane !== active;
-  }
+function updateNav() {
+  const hash = location.hash || "#overview";
   for (const link of navigation) {
-    if (link.hash === "#" + active.dataset.pane) {
+    if (link.hash === hash) {
       link.setAttribute("aria-current", "page");
     } else {
       link.removeAttribute("aria-current");
     }
   }
-  if (focusHeading) {
-    active.querySelector("h1").focus({preventScroll: true});
-    window.scrollTo(0, 0);
-  }
 }
+
+updateNav();
+window.addEventListener("hashchange", updateNav);
 
 for (const list of document.querySelectorAll("[data-list]")) {
   const form = list.querySelector("[data-filter]");
@@ -56,6 +49,3 @@ for (const list of document.querySelectorAll("[data-list]")) {
   form.hidden = false;
   applyFilters();
 }
-
-showPane(false);
-window.addEventListener("hashchange", () => showPane(true));

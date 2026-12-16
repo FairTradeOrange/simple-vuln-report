@@ -174,7 +174,9 @@ button, input, select { font: inherit; }
 }
 
 .source-name { color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
-.pane { padding-top: 26px; }
+.pane { display: none; padding-top: 26px; }
+.pane:target { display: block; }
+body:not(:has(.pane:target)) #overview { display: block; }
 .pane + .pane { margin-top: 26px; }
 .pane[hidden] + .pane { margin-top: 0; }
 
