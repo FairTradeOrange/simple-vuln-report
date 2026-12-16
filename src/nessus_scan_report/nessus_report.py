@@ -97,6 +97,7 @@ class Finding:
     plugin_output: str
     cvss: tuple[str, float] | None
     vpr: float | None
+    description: str = ""
 
 
 @dataclass(frozen=True)
@@ -186,7 +187,8 @@ def read_finding(item: Element) -> Finding:
         cpe=cpe,
         synopsis=field(item, "synopsis"),
         solution=field(item, "solution"),
-        plugin_output=field(item, "plugin_output"),
+        description=field(item, "description"),
+        plugin_output=(item.findtext("plugin_output") or "").strip("\r\n"),
         cvss=cvss,
         vpr=vpr,
     )
@@ -263,7 +265,10 @@ def parse_scan(source: Path, report_number: int | None = None) -> Scan:
 def asset_view(asset: Asset) -> dict:
     levels = Counter(finding.severity for finding in asset.findings)
     services: dict[tuple[int, str], set[str]] = defaultdict(set)
-    for finding in asset.findings:
+    findings = sorted(asset.findings, key=lambda finding: -finding.severity)
+    by_plugin: dict[int | None, list[Finding]] = defaultdict(list)
+    for finding in findings:
+        by_plugin[finding.plugin_id].append(finding)
         if finding.port:
             labels = services[finding.port, finding.protocol]
             if finding.service:
@@ -278,7 +283,8 @@ def asset_view(asset: Asset) -> dict:
             (port, protocol, ", ".join(sorted(names)))
             for (port, protocol), names in sorted(services.items())
         ],
-        "findings": sorted(asset.findings, key=lambda finding: -finding.severity),
+        "findings": findings,
+        "by_plugin": by_plugin,
     }
 
 
