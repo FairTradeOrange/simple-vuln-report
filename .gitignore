@@ -3,3 +3,5 @@ output/*
 input/*.nessus
 output/*.html
 quickcommand.txt
+.env
+**__pycache__**

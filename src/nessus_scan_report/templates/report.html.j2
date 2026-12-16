@@ -47,7 +47,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
   <title>{{ scan.name }} · Nessus Scan Report</title>
-  <style>{% include "report.css" %}</style>
+  <style>{% include "static/css/report.css" %}</style>
 </head>
 <body>
   <aside class="sidebar">
@@ -58,6 +58,7 @@
     <nav aria-label="Report navigation">
       <a href="#overview" data-nav aria-current="page"><i class="nav-icon overview-icon" aria-hidden="true"></i>Overview</a>
       <a href="#assets" data-nav><i class="nav-icon assets-icon" aria-hidden="true"></i>Assets</a>
+      <a href="#technologies" data-nav><i class="nav-icon tech-icon" aria-hidden="true"></i>Technologies</a>
       <a href="#vulnerabilities" data-nav><i class="nav-icon findings-icon" aria-hidden="true"></i>Vulnerabilities</a>
     </nav>
     <div class="sidebar-footer">
@@ -188,6 +189,43 @@
       </div>
     </section>
 
+    <section class="pane" id="technologies" data-pane="technologies" data-list aria-labelledby="technologies-title">
+      <header class="page-header">
+        <div><h1 id="technologies-title" tabindex="-1">Technology Overview</h1><p>Detected web applications, services and technologies</p></div>
+        <span class="count">{{ technologies|length }} technologies</span>
+      </header>
+      <div class="card">
+        {% if technologies %}
+        <form class="filters" data-filter hidden>
+          <label>Search technologies<input type="search" placeholder="Technology name or asset" data-search></label>
+          <button type="reset" class="button secondary">Reset</button>
+          <output data-result aria-live="polite"></output>
+        </form>
+        {% endif %}
+        <div class="table-wrap">
+          <table>
+            <thead><tr>
+              <th scope="col">Technology</th><th scope="col" class="numeric">Assets</th>
+              <th scope="col">Assets affected</th><th scope="col">Endpoints</th>
+            </tr></thead>
+            <tbody>
+              {% for tech in technologies %}
+              <tr data-row data-levels="" data-extra-search="{{ tech.assets|join(' ') }}">
+                <th scope="row"><span class="tech-badge">{{ tech.name }}</span></th>
+                <td class="numeric">{{ tech.asset_count }}</td>
+                <td class="tech-assets">{{ tech.assets|join(", ") }}</td>
+                <td class="mono tech-endpoints">{% if tech.endpoints %}{{ tech.endpoints|join(", ") }}{% else %}—{% endif %}</td>
+              </tr>
+              {% else %}
+              <tr><td class="empty" colspan="4">No technologies detected in this scan.</td></tr>
+              {% endfor %}
+              <tr data-empty hidden><td class="empty" colspan="4">No technologies match the filters.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
     <section class="pane" id="vulnerabilities" data-pane="vulnerabilities" data-list aria-labelledby="vulnerabilities-title">
       <header class="page-header">
         <div><h1 id="vulnerabilities-title" tabindex="-1">Vulnerability Overview</h1><p>Findings grouped by Nessus Plugin ID{% if unidentified_count %} · {{ unidentified_count }} instances without a plugin ID{% endif %}</p></div>
@@ -303,6 +341,6 @@
     </section>
     {% endfor %}
   </main>
-  <script>{% include "report.js" %}</script>
+  <script>{% include "static/js/report.js" %}</script>
 </body>
 </html>

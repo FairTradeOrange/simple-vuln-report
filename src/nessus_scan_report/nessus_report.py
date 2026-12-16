@@ -14,12 +14,67 @@ from xml.etree.ElementTree import Element, ParseError
 
 from defusedxml.common import DefusedXmlException
 from defusedxml.ElementTree import iterparse
-from jinja2 import Environment, FileSystemLoader, StrictUndefined
+from jinja2 import Environment, FileSystemLoader,PackageLoader, StrictUndefined
+from nessus_scan_report.config import PROJ_ROOT
 
 SEVERITIES = ("Unknown", "Info", "Low", "Medium", "High", "Critical")
 CRITICALITY = ("Low", "Medium", "High", "Critical")
 VULNERABILITY_LEVELS = range(2, len(SEVERITIES))
 CVE_PATTERN = re.compile(r"\bCVE-\d{4}-\d{4,}\b", re.IGNORECASE)
+
+# Known technologies mapped to patterns matched against plugin names, CPE
+# identifiers, service names and plugin output text.  Patterns are matched
+# case-insensitively; the first matching technology wins for a given finding.
+TECH_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
+    (name, re.compile(pattern, re.IGNORECASE))
+    for name, pattern in [
+        ("nginx", r"\bnginx\b"),
+        ("Apache HTTP Server", r"\bapache\s+http|\bapache\b.*\bserver\b|\bhttpd\b"),
+        ("Microsoft IIS", r"\bmicrosoft\s+iis\b|\biis\s+\d"),
+        ("Apache Tomcat", r"\btomcat\b"),
+        ("PHP", r"\bphp\b(?!.*myadmin)"),
+        ("phpMyAdmin", r"\bphpmyadmin\b"),
+        ("MySQL", r"\bmysql\b"),
+        ("MariaDB", r"\bmariadb\b"),
+        ("PostgreSQL", r"\bpostgres(?:ql)?\b"),
+        ("Redis", r"\bredis\b"),
+        ("MongoDB", r"\bmongodb\b"),
+        ("GitLab", r"\bgitlab\b"),
+        ("Gitea", r"\bgitea\b"),
+        ("Jenkins", r"\bjenkins\b"),
+        ("WordPress", r"\bwordpress\b"),
+        ("Drupal", r"\bdrupal\b"),
+        ("Joomla", r"\bjoomla\b"),
+        ("OpenSSH", r"\bopenssh\b"),
+        ("OpenSSL", r"\bopenssl\b"),
+        ("ISC BIND", r"\bisc\s+bind\b|\bbind\s+\d"),
+        ("Postfix", r"\bpostfix\b"),
+        ("Dovecot", r"\bdovecot\b"),
+        ("Exim", r"exim\b"),
+        ("Microsoft SQL Server", r"\bmicrosoft\s+sql\s+server\b|\bmssql\b"),
+        ("Oracle Database", r"\boracle\s+(?:db|database)\b"),
+        ("Samba", r"\bsamba\b"),
+        ("Docker", r"\bdocker\b"),
+        ("Kubernetes", r"\bkubernetes\b|\bk8s\b"),
+        ("Elasticsearch", r"\belasticsearch\b"),
+        ("RabbitMQ", r"\brabbitmq\b"),
+        ("HAProxy", r"\bhaproxy\b"),
+        ("Varnish", r"\bvarnish\b"),
+        ("Lighttpd", r"\blighttpd\b"),
+        ("Caddy", r"\bcaddy\b"),
+        ("Traefik", r"\btraefik\b"),
+        ("vsftpd", r"\bvsftpd\b"),
+        ("ProFTPD", r"\bproftpd\b"),
+        ("Microsoft Exchange", r"\bmicrosoft\s+exchange\b"),
+        ("VMware ESXi", r"\bvmware\s+esxi\b|\besxi\b"),
+        ("Node.js", r"\bnode\.?js\b"),
+        ("ASP.NET", r"\basp\.net\b"),
+        ("ColdFusion", r"\bcoldfusion\b"),
+        ("SharePoint", r"\bsharepoint\b"),
+        ("Confluence", r"\bconfluence\b"),
+        ("Jira", r"\bjira\b"),
+    ]
+]
 
 
 @dataclass(frozen=True)
@@ -34,8 +89,10 @@ class Finding:
     protocol: str
     service: str
     cves: tuple[str, ...]
+    cpe: tuple[str, ...]
     synopsis: str
     solution: str
+    plugin_output: str
     cvss: tuple[str, float] | None
     vpr: float | None
 
@@ -106,6 +163,11 @@ def read_finding(item: Element) -> Finding:
         for tag in item.findall("cve")
         for identifier in CVE_PATTERN.findall(tag.text or "")
     }
+    cpe = tuple(sorted({
+        (tag.text or "").strip()
+        for tag in item.findall("cpe")
+        if (tag.text or "").strip()
+    }))
     vpr = score(field(item, "vpr_score"))
     if vpr is None:
         vpr = score(field(item, "vulnerability_priority_rating"))
@@ -119,8 +181,10 @@ def read_finding(item: Element) -> Finding:
         protocol=item.get("protocol", "").strip().lower(),
         service=item.get("svc_name", "").strip(),
         cves=tuple(sorted(cves)),
+        cpe=cpe,
         synopsis=field(item, "synopsis"),
         solution=field(item, "solution"),
+        plugin_output=field(item, "plugin_output"),
         cvss=cvss,
         vpr=vpr,
     )
@@ -241,6 +305,45 @@ def plugin_view(plugin_id: int | None, occurrences: list[tuple[Asset, Finding]])
     return view
 
 
+def detect_technologies(finding: Finding) -> list[str]:
+    """Return the list of known technology names detected in one finding."""
+    haystacks = [finding.name, finding.family, finding.service, finding.plugin_output]
+    haystacks.extend(finding.cpe)
+    haystack = " ".join(haystacks)
+    return [name for name, pattern in TECH_PATTERNS if pattern.search(haystack)]
+
+
+def technology_view(assets: list[dict]) -> list[dict]:
+    """Aggregate detected technologies across all assets.
+
+    Returns a list of dicts sorted by asset count (desc) then name, each with
+    ``name``, ``asset_count``, ``assets`` (list of asset names) and
+    ``endpoints`` (list of ``port/protocol`` strings where seen).
+    """
+    tech_assets: dict[str, dict[str, set[str]]] = defaultdict(lambda: {"assets": set(), "endpoints": set()})
+    for row in assets:
+        asset_name = row["asset"].name
+        for finding in row["findings"]:
+            for tech in detect_technologies(finding):
+                entry = tech_assets[tech]
+                entry["assets"].add(asset_name)
+                if finding.port:
+                    endpoint = f"{finding.port}/{finding.protocol}" if finding.protocol else str(finding.port)
+                    entry["endpoints"].add(endpoint)
+
+    technologies = [
+        {
+            "name": name,
+            "asset_count": len(data["assets"]),
+            "assets": sorted(data["assets"]),
+            "endpoints": sorted(data["endpoints"]),
+        }
+        for name, data in tech_assets.items()
+    ]
+    technologies.sort(key=lambda t: (-t["asset_count"], t["name"].casefold()))
+    return technologies
+
+
 def report_view(scan: Scan) -> dict:
     occurrences: dict[int, list[tuple[Asset, Finding]]] = defaultdict(list)
     unidentified: list[tuple[Asset, Finding]] = []
@@ -280,6 +383,7 @@ def report_view(scan: Scan) -> dict:
         "scan": scan,
         "assets": assets,
         "plugins": plugins,
+        "technologies": technology_view(assets),
         "plugin_count": len(occurrences),
         "unidentified_count": len(unidentified),
         "top_plugins": top_plugins,
@@ -296,13 +400,13 @@ def report_view(scan: Scan) -> dict:
 
 def write_report(scan: Scan, output: Path) -> None:
     environment = Environment(
-        loader=FileSystemLoader(Path(__file__).resolve().parent),
+        loader=PackageLoader("nessus_scan_report", package_path=""),
         autoescape=True,
         undefined=StrictUndefined,
         trim_blocks=True,
         lstrip_blocks=True,
     )
-    template = environment.get_template("report.html.j2")
+    template = environment.get_template("templates/report.html.j2")
     temporary_path = None
     try:
         with NamedTemporaryFile(
