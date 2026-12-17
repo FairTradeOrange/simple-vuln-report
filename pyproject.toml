@@ -1,13 +1,27 @@
 [project]
 name = "nessus-scan-report"
 version = "0.1.0"
-description = "Add your description here"
+description = "Generate standalone HTML reports from Nessus exports"
+authors = [
+  { name = "Otto Zoeke", email = "Otto.Zoeke@aau.at" },
+]
+maintainers = [
+  { name = "Otto Zoeke", email = "Otto.Zoeke@aau.at" },
+]
 readme = "README.md"
 requires-python = ">=3.14"
-dependencies = []
+dependencies = [
+    "defusedxml>=0.7.1,<1",
+    "jinja2>=3.1.6,<4",
+]
+keywords = ["nessus", "reporting", "development", "security", "vulnerability", "scan"]
+
+[project.urls]
+"Homepage" = "https://github.com/FairTradeOrange/simple-vuln-report"
+"Bug Reports" = "https://github.com/FairTradeOrange/simple-vuln-report/issues"
 
 [project.scripts]
-nessus-scan-report = "nessus_scan_report:main"
+nessus-scan-report = "nessus_scan_report.nessus_report:main"
 
 [build-system]
 requires = ["uv_build>=0.13.13,<0.14.0"]

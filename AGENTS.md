@@ -1,0 +1,69 @@
+# AGENTS.md
+
+## Project overview
+
+This project converts Nessus XML exports into standalone,
+interactive HTML reports for vulnerability management.
+
+The primary goal is to support vulnerability assessment,
+remediation planning and asset analysis.
+
+## Architecture
+
+- Python handles XML parsing and data aggregation.
+- Jinja2 renders the HTML report.
+- Vanilla JavaScript provides client-side interaction.
+- CSS defines the visual appearance.
+- All resources are embedded into the generated HTML.
+
+## Design requirements
+
+- Preserve the single-file HTML architecture.
+- Reports must work completely offline.
+- Do not introduce external CDNs or remote resources.
+- Only one report view should be visible at a time.
+- Preserve existing URL fragments and navigation.
+- Keep the report UI in English.
+- Follow the existing visual design.
+
+## Data handling
+
+- Treat all imported XML content as untrusted data.
+- Preserve HTML escaping.
+- Never commit real scan reports or credentials.
+- Use synthetic or approved sample data for testing.
+- Preserve duplicate finding instances.
+- Identify assets using their report-local asset ID.
+- Distinguish missing values from zero values.
+
+## Development
+
+- Use Python 3.14 and the project virtual environment.
+- Prefer existing dependencies.
+- Keep parsing, aggregation and presentation separate.
+- Add regression tests for bug fixes.
+- Update documentation when changing user-facing behavior.
+
+## Validation
+
+Run the test suite:
+
+    .venv/bin/python -m unittest discover -s tests -v
+
+Generate a sample report:
+
+    .venv/bin/python -m nessus_scan_report.nessus_report \
+        input_samples/example_v2.nessus \
+        -o output/example.html
+
+Ensure the output directory exists before generation.
+
+For UI changes, verify navigation, filters, direct links
+and responsive layouts.
+
+## Git workflow
+
+- Use descriptive English commit messages.
+- Keep unrelated changes separate.
+- Do not commit generated reports.
+- Push only when explicitly requested.

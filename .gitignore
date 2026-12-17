@@ -1,6 +1,29 @@
-input/*
-output/*
-quickcommand.txt
+# Local configuration
 .env
-**__pycache__**
-.venv
+.env.*
+!.env.example
+quickcommand.txt
+
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+
+# Sensitive scan data
+*.nessus
+reports/
+input/
+output/
+data/
+*.db
+*.sqlite
+*.sqlite3
+
+# Approved sample files
+!input/example.nessus
+!input/example_v2.nessus
+!output/example.html
+!output/example_v2.html
+!input_samples
+.vscode/settings.json
