@@ -17,8 +17,6 @@ from defusedxml.common import DefusedXmlException
 from defusedxml.ElementTree import iterparse
 from jinja2 import Environment, PackageLoader, StrictUndefined
 
-from nessus_scan_report.config import PROJ_ROOT
-
 SEVERITIES = ("Unknown", "Info", "Low", "Medium", "High", "Critical")
 CRITICALITY = ("Low", "Medium", "High", "Critical")
 VULNERABILITY_LEVELS = range(2, len(SEVERITIES))
