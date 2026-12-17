@@ -5,25 +5,22 @@ from dataclasses import dataclass
 from pathlib import Path
 
 
-def _find_root(marker: str = "pyproject.toml") -> Path:
-    here = Path(__file__).resolve()
-    for p in [here.parent, *here.parents]:
-        if (p / marker).exists():
-            return p
-    raise RuntimeError("pyproject.toml not found")
-
 def _env(prefix: str, key: str, default: str) -> str:
     return os.getenv(f"{prefix}_{key.upper()}", default)
 
 @dataclass(frozen=True)
 class Paths:
-    #PROJECT_ROOT = Path(__file__).resolve().parents[2]
-    PROJECT_ROOT = _find_root()
-    PROJECT_SRC = PROJECT_ROOT / "src"
+    PROJECT_SRC = Path(__file__).resolve().parents[1]
+    # Only a source checkout has a project root. Installed wheels use the caller's directory.
+    PROJECT_ROOT = (
+        PROJECT_SRC.parent
+        if PROJECT_SRC.name == "src" and (PROJECT_SRC.parent / "pyproject.toml").is_file()
+        else Path.cwd()
+    )
     REPORTS_DIR = PROJECT_ROOT / "reports"
     DATA_DIR = PROJECT_ROOT / "data"
     RAW_DATA_DIR = DATA_DIR / "raw"
-    TEMPLATES_DIR = PROJECT_ROOT / "templates"
+    TEMPLATES_DIR = PROJECT_SRC / "nessus_scan_report" / "templates"
     OUTPUT_DIR = PROJECT_ROOT / "output"
     INPUT_DIR = PROJECT_ROOT / "input"
 

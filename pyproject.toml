@@ -9,6 +9,7 @@ maintainers = [
   { name = "Otto Zoeke", email = "Otto.Zoeke@aau.at" },
 ]
 readme = "README.md"
+license-files = ["LICENSE.txt"]
 requires-python = ">=3.14"
 dependencies = [
     "defusedxml>=0.7.1,<1",
@@ -32,3 +33,11 @@ nessus-scan-report = "nessus_scan_report.nessus_report:main"
 [build-system]
 requires = ["uv_build>=0.13.13,<0.14.0"]
 build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = [
+    "nessus_scan_report",
+    "nessus_core",
+    "nessus_api_client",
+    "nessus_scan_parser",
+]

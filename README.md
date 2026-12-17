@@ -8,22 +8,18 @@ Der Generator erstellt aus einem Nessus-Export einen statischen HTML-Report. Er 
 
 ## Start
 
-Python 3.10 oder neuer. Installation und Aufruf im entpackten Projektordner.
+Das Projekt benötigt Python 3.14 oder neuer. Mit [uv](https://docs.astral.sh/uv/) kannst du im Projektordner die festgelegten Paketversionen installieren und einen Beispielreport erzeugen.
 
 ```bash
-python -m venv .venv
+uv sync --locked
+uv run --locked nessus-scan-report input_samples/example_v2.nessus -o example.html
 ```
 
-| System | Installation und Aufruf |
-| --- | --- |
-| Linux und macOS | `.venv/bin/python -m pip install -r requirements.txt` |
-| Windows PowerShell | `.\.venv\Scripts\python.exe -m pip install -r requirements.txt` |
-
-Verwende danach denselben Python-Interpreter. Die Beispiele verwenden `python` und setzen eine aktivierte virtuelle Umgebung voraus.
+Alternativ kannst du in einer aktivierten virtuellen Umgebung mit `python -m pip install .` das Paket und alle Abhängigkeiten installieren. Der Befehl `nessus-scan-report` funktioniert dann auch außerhalb des Projektordners.
 
 ```bash
-python nessus_report.py scan.nessus -o scan-report.html
-python nessus_report.py export.nessus --report 2 -o scan-2-report.html
+nessus-scan-report scan.nessus -o scan-report.html
+nessus-scan-report export.nessus --report 2 -o scan-2-report.html
 ```
 
 Wenn `-o` fehlt, wird die Ausgabe neben der Eingabedatei mit der Endung `.html` erstellt. Bei mehreren `Report`-Elementen muss `--report` die Position ab 1 angeben. Eine bestehende Ausgabedatei wird nach erfolgreicher Erstellung ersetzt.
@@ -66,13 +62,26 @@ Die Asset-Zahl beschreibt die Hosts im Export. Sie hängt vom Scanumfang, den Zu
 | `report.html.j2` | Gemeinsames HTML-Template für Übersicht, Listen und Detailansichten. |
 | `report.css`, `report.js` | Layout, Navigation und lokale Filter. Der Generator bettet beide in die Ausgabe ein. |
 
-**Ein Export als erster Vertrag.** Der Dateiimport erlaubt reproduzierbare Vergleiche mit dem Quell-XML und funktioniert offline. Optionale Datenquellen können später am Dateieingang oder am Modell ansetzen. Für die erste Version genügen zwei direkte Bibliotheken, `defusedxml` für den Import und Jinja2 für das HTML-Template.
+**Ein Export als erster Vertrag.** Der Dateiimport erlaubt reproduzierbare Vergleiche mit dem Quell-XML und funktioniert offline. Optionale Datenquellen können später am Dateieingang oder am Modell ansetzen. Der Import verwendet `defusedxml`, die HTML-Ausgabe Jinja2. Der mitgelieferte API-Client verwendet `requests`.
 
 **Scanlokale Asset-Identität.** IP und Hostname sind Anzeige- und Suchfelder. Auch gleichlautende Hostnamen oder IPs werden zunächst als separate Beobachtungen behandelt. Eine spätere Zuordnung über mehrere Netze und Zeitpunkte braucht einen expliziten Netzkontext und eine überprüfbare Regel.
 
 **Kleine Oberfläche und lokales Rendering.** Der Import gibt verarbeitete Host-XML-Teilbäume frei. Das normalisierte Modell und die Aggregationen liegen im Speicher. In der Ausgabe sind die Tabellen und Detailansichten bereits gerendert. Die Größe des Reports und die Browserleistung sollten mit einem repräsentativen Subnetzexport gemessen werden, bevor mehrere Tausend Hosts oder sehr große Finding-Mengen eingeplant werden.
 
 **Scanwerte im HTML.** Der XML-Importer weist DTDs und externe Entitäten zurück. Jinja2 maskiert Scanwerte beim Rendern. Die Ausgabedatei enthält ausgewählte Host- und Plugininformationen, darunter IPs, Betriebssysteme, CVEs und Remediation-Texte. Bei der Auswahl der exportierten Felder beschränkt sich der Generator auf die im Report dargestellten Werte. Für die Weitergabe gelten die Zugriffsregeln für Scandaten.
+
+## Entwicklung und Paketprüfung
+
+Die Pakete `nessus_scan_report`, `nessus_core`, `nessus_api_client` und `nessus_scan_parser` werden gemeinsam ausgeliefert. Der HTML-Generator verwendet weiterhin `parse_scan()` aus `nessus_report.py`. Der separate Parser und der API-Client sind für die lokale Reportgenerierung nicht erforderlich.
+
+```bash
+uv run --locked python -m unittest discover -s tests -v
+uv run --locked python tests/check_wheel.py
+```
+
+Der zweite Befehl baut mit uv das Quellarchiv und daraus das Wheel. Er installiert das Wheel in einer temporären Umgebung außerhalb des Checkouts, prüft die Importe und erzeugt über den installierten CLI-Befehl einen Beispielreport.
+
+Für eine editierbare Installation mit pip kannst du im Projektordner `python -m pip install -r requirements.txt` verwenden. Die Abhängigkeiten stehen zentral in `pyproject.toml`.
 
 ## Entwicklungsschritte
 

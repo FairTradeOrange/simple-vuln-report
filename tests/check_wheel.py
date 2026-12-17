@@ -1,0 +1,50 @@
+"""Build the distribution and smoke-test its wheel outside the source tree."""
+
+import os
+from pathlib import Path
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+CHECK_IMPORTS = """
+from pathlib import Path
+from nessus_core.config import Paths
+import nessus_core.models
+import nessus_api_client.nessus_api_client
+import nessus_api_client.nessus_api_endpoints
+import nessus_api_client.nessus_api_port
+import nessus_scan_parser.nessus_scan_parser
+import nessus_scan_report.nessus_report
+
+assert Paths.PROJECT_ROOT == Path.cwd()
+assert (Paths.TEMPLATES_DIR / 'report.html.j2').is_file()
+"""
+
+
+def main() -> None:
+    with TemporaryDirectory() as directory:
+        work = Path(directory)
+        # Without --wheel, uv builds the wheel from the source distribution.
+        subprocess.run(["uv", "build", "--out-dir", work], cwd=ROOT, check=True)
+        (wheel,) = work.glob("*.whl")
+        venv = work / "venv"
+        subprocess.run(["uv", "venv", "--python", sys.executable, venv], cwd=work, check=True)
+        scripts = venv / ("Scripts" if os.name == "nt" else "bin")
+        python = scripts / ("python.exe" if os.name == "nt" else "python")
+        subprocess.run(["uv", "pip", "install", "--python", python, wheel], cwd=work, check=True)
+        subprocess.run([python, "-I", "-c", CHECK_IMPORTS], cwd=work, check=True)
+        cli = scripts / ("nessus-scan-report.exe" if os.name == "nt" else "nessus-scan-report")
+        source = ROOT / "input_samples" / "example_v2.nessus"
+        output = work / "report.html"
+        subprocess.run([cli, source, "-o", output], cwd=work, check=True)
+        html = output.read_text(encoding="utf-8")
+        for marker in ('id="asset-1-plugin-24260"', '<style>', '<script>', '</html>'):
+            if marker not in html:
+                raise AssertionError(f"Missing report content: {marker}")
+
+
+if __name__ == "__main__":
+    main()
