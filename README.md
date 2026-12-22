@@ -5,6 +5,7 @@ Der Generator erstellt aus einem Nessus-Export einen statischen HTML-Report. Er 
 - **Scan overview** zeigt die Schweregradverteilung, betroffene Assets und die nach Priorität sortierten Plugins.
 - **Asset overview** lässt sich nach Hostname, IP und Betriebssystem durchsuchen. Die Hostansicht zeigt die Scanmetadaten, beobachtete Endpunkte und die einzelnen Befunde.
 - **Vulnerability overview** gruppiert nach Nessus-Plugin-ID und unterstützt die Suche nach CVE, Plugin-ID, Name oder Familie. Die Pluginansicht zeigt betroffene Hosts, Endpunkte, Schweregrade und gegebenenfalls Handlungsempfehlungen aus dem Export.
+- **Remediation Overview** bündelt die im Export genannten Maßnahmen und verlinkt auf die zugehörigen Befunde.
 
 ## Start
 
@@ -33,6 +34,14 @@ Wenn `-o` fehlt, wird die Ausgabe neben der Eingabedatei mit der Endung `.html` 
 Für `example_v2.nessus` führt beispielsweise `example.html#asset-1-plugin-24260` direkt zu den beiden Treffern auf dem ersten Host. `#plugin-24260` zeigt alle betroffenen Hosts, `#asset-1` alle Befunde des Hosts. Die Asset-Nummer folgt der Reihenfolge im ausgewählten XML-Report. Befunde ohne gültige Plugin-ID sind pro Host unter `#asset-1-plugin-unidentified` zusammengefasst.
 
 **Bei der Weitergabe beachten** – Die HTML-Datei enthält die Plugin-Ausgaben aller Hosts. Ein Direktlink wählt lediglich die sichtbare Ansicht aus.
+
+### Maßnahmenübersicht
+
+Unter `#remediation` kannst du nach Lösungstext, Host oder Plugin suchen und nach dem höchsten Schweregrad einer Maßnahme filtern. Die Tabelle berücksichtigt ausschließlich Low bis Critical. Sie sortiert absteigend nach höchstem Schweregrad, Anzahl der betroffenen Assets und Anzahl der Befunde.
+
+Ein Klick auf den Lösungstext öffnet die vollständige Maßnahme, etwa unter `#remediation-1`. Die Nummer gilt innerhalb dieses Reports. Gleiche `solution`-Texte bilden eine Gruppe. Beim Vergleich werden Leerraum und Zeilenumbrüche vereinheitlicht. Die Detailansicht zeigt die erste Originalfassung und jeden zugehörigen Befund. Über **Details** gelangst du zu den Originalangaben des jeweiligen Hosts und Plugins.
+
+Fehlende oder mit `N/A`, `NA`, `None` oder `Not applicable` markierte Lösungen erscheinen separat unter **Without guidance** → **View findings** (`#remediation-missing`). Der Report ergänzt keine eigenen Anweisungen. Die Kennzahlen beziehen sich auf alle Low–Critical-Befunde im Report, unabhängig vom Tabellenfilter.
 
 ## Zählregeln und Aussagegrenzen
 

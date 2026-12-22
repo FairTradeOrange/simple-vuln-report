@@ -67,6 +67,7 @@
       <a href="#assets" data-nav><i class="nav-icon assets-icon" aria-hidden="true"></i>Assets</a>
       <a href="#technologies" data-nav><i class="nav-icon tech-icon" aria-hidden="true"></i>Technologies</a>
       <a href="#vulnerabilities" data-nav><i class="nav-icon findings-icon" aria-hidden="true"></i>Vulnerabilities</a>
+      <a href="#remediation" data-nav><i class="nav-icon remediation-icon" aria-hidden="true"></i>Remediation</a>
     </nav>
     <div class="sidebar-footer">
       <span class="offline-dot" aria-hidden="true"></span>
@@ -387,6 +388,7 @@
       </section>
     </section>
     {% endfor %}
+    {% include "templates/remediation.html.j2" %}
   </main>
   <script>{% include "static/js/report.js" %}</script>
 </body>
