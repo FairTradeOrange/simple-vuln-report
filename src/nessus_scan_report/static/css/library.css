@@ -1,0 +1,36 @@
+.library-width { width: min(1240px, 94%); margin: 0 auto; }
+.library-bar { background: var(--sidebar); color: white; padding: 16px 0; }
+.library-bar .brand { margin: 0; }
+.library-status { display: flex; align-items: center; gap: 8px; color: #d7daeb; font-size: 13px; }
+#library { padding: clamp(24px, 4vw, 52px) 0; }
+#library tbody th { width: 30%; overflow-wrap: anywhere; }
+#library .table-link { font-size: 15px; }
+#library .row-meta { margin-top: 5px; font-size: 12px; }
+#library .pill { min-width: 32px; justify-content: center; font-size: 12px; }
+#library .numeric .muted { padding-right: 12px; }
+
+@media (max-width: 1000px) {
+  #library table, #library tbody { display: block; }
+  #library thead { position: absolute; clip-path: inset(100%); width: 1px; overflow: hidden; }
+  #library tr {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px 6px;
+    padding: 16px;
+    border-top: 1px solid var(--line);
+  }
+  #library tr > :is(td, th) { padding: 0; border: 0; text-align: left; width: auto; }
+  #library tr > :first-child, #library tr > :last-child { grid-column: 1 / -1; }
+  #library tr > :nth-child(2) { grid-column: span 2; }
+  #library [data-label]::before {
+    content: attr(data-label);
+    display: block;
+    color: var(--muted);
+    font: 600 11px/1.6 system-ui, sans-serif;
+  }
+  #library tr > :nth-child(4) { justify-self: end; }
+}
+@media (max-width: 480px) {
+  #library tr > :nth-child(2) { grid-column: 1 / -1; }
+  #library tr > :nth-child(3), #library tr > :nth-child(4) { grid-column: span 2; justify-self: start; }
+}

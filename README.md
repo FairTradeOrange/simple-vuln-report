@@ -90,7 +90,31 @@ cmp direct.html archived.html
 
 Bei identischen Dateien beendet sich `cmp` ohne Ausgabe. Mit einer neuen Programmversion ändern sich gegebenenfalls Auswertung und Layout.
 
-**Datenschutz** – Die SQLite-Datei enthält vertrauliche Scandaten einschließlich Plugin-Ausgaben im Klartext. Speichere sie mit eingeschränkten Zugriffsrechten außerhalb öffentlich erreichbarer Verzeichnisse. Teile nur ausdrücklich freigegebene HTML-Exporte. Dieses erste Archiv unterstützt Import, Auflisten und Export. Es gibt keine automatische Hostzuordnung zwischen Läufen, keine Schreibfunktion im HTML und noch keine Migration zwischen Datenbankversionen.
+**Datenschutz** – Die SQLite-Datei enthält vertrauliche Scandaten einschließlich Plugin-Ausgaben im Klartext. Speichere sie mit eingeschränkten Zugriffsrechten außerhalb öffentlich erreichbarer Verzeichnisse. Teile nur ausdrücklich freigegebene HTML-Exporte. Es gibt keine automatische Hostzuordnung zwischen Läufen, keine Schreibfunktion im HTML und noch keine Migration zwischen Datenbankversionen.
+
+### Statische Report-Bibliothek
+
+Nach dem Import kannst du aus **allen** Läufen eines Archivs eine lokale Bibliothek erzeugen. Das Kommando schreibt nur Dateien auf die Festplatte. Es startet keinen Dienst und überträgt keine Daten.
+
+```bash
+uv run --locked nessus-storage --db data/reports.sqlite publish --output public/
+```
+
+Öffne `public/index.html` im Browser. Der Scanname öffnet den Einzelreport. **Download** speichert eine Kopie. Die Übersicht zeigt die Importzeit in UTC, die Anzahl der Assets und die Befundinstanzen von Low bis Critical. **Contains severity** findet alle Läufe mit mindestens einem Befund der gewählten Stufe. Die Suche und der CSV-Export berücksichtigen die aktiven Filter. Die Links funktionieren auch ohne JavaScript.
+
+```text
+public/
+├── index.html
+└── reports/
+    ├── scan-1.html
+    └── scan-2.html
+```
+
+Die Dateinamen verwenden die lokalen Lauf-IDs. Zum Verschieben der Bibliothek kopierst du den gesamten Ordner. Jeder Einzelreport funktioniert auch für sich allein. Für das Lesen genügen die HTML-Dateien. SQLite, Python und Jinja2 brauchst du nur zum Erzeugen. Ein statischer Webserver kann später denselben Ordner ausliefern.
+
+Verwende pro Archiv ein eigenes neues oder leeres Zielverzeichnis außerhalb des Datenbankordners, etwa `public/` neben `data/`. Nach weiteren Importen aktualisiert derselbe Befehl die Bibliothek. Er rendert alle Reports zunächst in einem temporären Verzeichnis neben dem Ziel und ersetzt die Dateien einzeln, die Übersicht zuletzt. Plane dafür Platz für eine weitere Kopie ein. Fremde Dateien oder veraltete Report-IDs im Ziel führen zum Abbruch. Wähle dann ein neues Verzeichnis.
+
+**Zugriff** – Jeder mit Zugriff auf das Verzeichnis kann sämtliche enthaltenen Reports einschließlich Plugin-Ausgaben lesen. Filter beschränken nur die Anzeige. Lege die Datenbank außerhalb des Ausgabeverzeichnisses ab und gib nur eine dafür freigegebene Bibliothek weiter.
 
 ## Zählregeln und Aussagegrenzen
 
@@ -121,7 +145,8 @@ Die Asset-Zahl beschreibt die Hosts im Export. Sie hängt vom Scanumfang, den Zu
 | `nessus_scan_report/views.py` | Gruppierung und Statistik für die Ansichten. |
 | `nessus_scan_report/nessus_report.py` | CLI, Template-Rendering und atomare Ausgabe. |
 | `report.html.j2` | Gemeinsames HTML-Template für Übersicht, Listen und Detailansichten. |
-| `report.css`, `report.js` | Layout, Navigation und lokale Filter. Der Generator bettet beide in die Ausgabe ein. |
+| `nessus_storage/library.py`, `library.html.j2` | Statische Bibliothek mit relativen Links zu den Einzelreports. |
+| `report.css`, `report.js`, `filters.js`, `table-export.js` | Eingebettetes Layout, Navigation, lokale Filter und CSV-Export. |
 
 **Ein Export als erster Vertrag.** Der Dateiimport erlaubt reproduzierbare Vergleiche mit dem Quell-XML und funktioniert offline. Optionale Datenquellen können später am Dateieingang oder am Modell ansetzen. Der Import verwendet `defusedxml`, die HTML-Ausgabe Jinja2. Für den optionalen API-Client installiert `uv sync --locked --extra api` oder `python -m pip install ".[api]"` zusätzlich `requests`.
 
@@ -142,7 +167,7 @@ uv run --locked python -m unittest discover -s tests -v
 uv run --locked python tests/check_wheel.py
 ```
 
-Der zweite Befehl baut mit uv das Quellarchiv und daraus das Wheel. Er installiert das Wheel in einer temporären Umgebung außerhalb des Checkouts, prüft die Importe und erzeugt über den installierten CLI-Befehl einen Beispielreport. Er vergleicht den direkten Report byteweise mit dem Export über das SQLite-Archiv und prüft anschließend den Client mit dem Extra `api`.
+Der zweite Befehl baut mit uv das Quellarchiv und daraus das Wheel. Er installiert das Wheel in einer temporären Umgebung außerhalb des Checkouts, prüft die Importe und erzeugt über den installierten CLI-Befehl einen Beispielreport. Er vergleicht den direkten Report byteweise mit dem Export über das SQLite-Archiv und der Bibliothekskopie und prüft anschließend den Client mit dem Extra `api`.
 
 Für eine editierbare Installation mit pip kannst du im Projektordner `python -m pip install -r requirements.txt` verwenden. Die Abhängigkeiten stehen zentral in `pyproject.toml`.
 

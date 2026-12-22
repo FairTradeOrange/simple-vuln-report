@@ -11,6 +11,7 @@ from defusedxml.common import DefusedXmlException
 from nessus_scan_parser import parse_scan
 from nessus_scan_report.nessus_report import write_report
 from nessus_storage import SQLiteScanRepository
+from nessus_storage.library import publish_library
 
 
 def main() -> int:
@@ -24,6 +25,8 @@ def main() -> int:
     export = commands.add_parser("export", help="Render a stored scan as offline HTML")
     export.add_argument("id", type=int, help="Local ID from the list command")
     export.add_argument("-o", "--output", type=Path, required=True)
+    publish = commands.add_parser("publish", help="Build a local HTML library of every archived scan")
+    publish.add_argument("-o", "--output", type=Path, required=True, help="Dedicated library directory")
     args = parser.parse_args()
     try:
         archive = SQLiteScanRepository(args.db)
@@ -36,6 +39,9 @@ def main() -> int:
             for run in archive.list_runs():
                 print(f"{run.id:2}  {run.imported_at}  {run.assets:6}  {run.findings:8}  "
                       f"{run.name!r} / {run.source!r}")
+        elif args.command == "publish":
+            count = publish_library(archive, args.output)
+            print(f"{args.output / 'index.html'} ({count} reports)")
         else:
             if args.output.resolve() == archive.path or (
                 args.output.exists() and args.output.samefile(archive.path)
