@@ -1,6 +1,7 @@
 """Read Nessus XML files and in-memory exports using the same streaming parser."""
 
 import re
+from collections.abc import Iterable
 from io import BytesIO
 from ipaddress import ip_address
 from pathlib import Path
@@ -39,6 +40,15 @@ def score(value: str) -> float | None:
     return number if 0 <= number <= 10 else None
 
 
+def cpe_values(tags: Iterable[Element]) -> tuple[str, ...]:
+    return tuple(sorted({
+        line.strip()
+        for tag in tags
+        for line in (tag.text or "").splitlines()
+        if line.strip()
+    }))
+
+
 def read_finding(item: Element) -> Finding:
     plugin_id = integer(item.get("pluginID", ""), 1, 999_999_999_999)
     severity = integer(item.get("severity", ""), 0, 4)
@@ -58,11 +68,6 @@ def read_finding(item: Element) -> Finding:
         for tag in item.findall("cve")
         for identifier in CVE_PATTERN.findall(tag.text or "")
     }
-    cpe = tuple(sorted({
-        (tag.text or "").strip()
-        for tag in item.findall("cpe")
-        if (tag.text or "").strip()
-    }))
     vpr = score(field(item, "vpr_score"))
     if vpr is None:
         vpr = score(field(item, "vulnerability_priority_rating"))
@@ -76,7 +81,8 @@ def read_finding(item: Element) -> Finding:
         protocol=item.get("protocol", "").strip().lower(),
         service=item.get("svc_name", "").strip(),
         cves=tuple(sorted(cves)),
-        cpe=cpe,
+        cpe=cpe_values(item.findall("cpe")),
+        asset_inventory=field(item, "asset_inventory").casefold() in {"true", "1", "yes"},
         synopsis=field(item, "synopsis"),
         solution=field(item, "solution"),
         description=field(item, "description"),
@@ -111,6 +117,10 @@ def read_asset(host: Element, asset_id: int) -> Asset:
         credentialed=properties.get("Credentialed_Scan", ""),
         started=properties.get("HOST_START", ""),
         finished=properties.get("HOST_END", ""),
+        cpe=cpe_values(
+            tag for tag in host.findall("HostProperties/tag")
+            if re.fullmatch(r"cpe(?:-[0-9]+)?", tag.get("name", ""))
+        ),
         findings=tuple(read_finding(item) for item in host.findall("ReportItem")),
     )
 

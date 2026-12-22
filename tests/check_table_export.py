@@ -78,6 +78,19 @@ class TableExportTest(TestCase):
                 if pane == "assets":
                     self.assertEqual(rows[1][0], "'=1+1")
 
+    def test_technology_filters_and_evidence_link(self):
+        self.go("technologies")
+        pane = self.page.locator("#technologies")
+        pane.locator("[data-select]").first.select_option(label="Web server")
+        pane.locator("[data-select]").last.select_option(label="Plugin metadata")
+        pane.locator("[data-search]").fill("alpha")
+        self.assertEqual(self.copy()[1][0], "nginx")
+        pane.locator('a[href="#technology-nginx"]').click()
+        self.page.locator("#technology-nginx .csv-controls").wait_for()
+        self.assertIn("Plugin metadata", self.copy()[1])
+        self.page.locator('#technology-nginx a[href="#asset-1-plugin-42"]').click()
+        self.page.locator("#asset-1-plugin-42 article").wait_for()
+
     def test_filters_and_empty_results(self):
         self.go("vulnerabilities")
         search = self.page.locator("#vulnerabilities [data-search]")

@@ -27,6 +27,14 @@ Wenn `-o` fehlt, wird die Ausgabe neben der Eingabedatei mit der Endung `.html` 
 
 Öffne den Report direkt im Browser. HTML, CSS und JavaScript befinden sich in einer Datei. In aktuellen Browsern ist jeweils nur die gewählte Ansicht sichtbar, auch bei deaktiviertem JavaScript. Die Suchfelder benötigen JavaScript. Die Oberfläche verwendet englische Bezeichnungen, passend zu den Severity-Angaben aus Nessus.
 
+### Technologieinventar
+
+Unter `#technologies` kannst du Produkte nach Name, Hersteller, Version, Host oder IP suchen und die Ergebnisse nach Kategorie und Quelle filtern. Die Produktansicht, etwa `#technology-nginx`, verlinkt auf die beobachteten Assets und die zugehörigen Plugin-Ausgaben. Beide Tabellen unterstützen CSV. Die Erkennung läuft lokal und wertet auch informative Befunde aus.
+
+Hersteller und Versionen kommen aus CPE-Angaben am Host oder im Befund (URI und CPE 2.3). Die Versionsverteilung zählt ein Asset je beobachteter Version einmal. Bei mehreren Versionen können sich die Gruppen überschneiden. „Unknown“ zählt nur Assets ohne konkrete Versionsangabe für das Produkt. Die Tabelle darunter zeigt die Angabe jeder einzelnen Beobachtung. „Inventory“ kennzeichnet Befunde mit gesetztem `asset_inventory`-Flag.
+
+Treffer in Plugin-Metadaten, Diensten oder Plugin-Ausgaben sind Hinweise, keine Installationsnachweise. Das Betriebssystem aus den Hosteigenschaften ergänzt fehlende Host-CPEs. Der Report leitet aus Freitext keine Versionsnummern ab.
+
 ### Tabellen als CSV exportieren
 
 **Copy CSV** kopiert die Spaltenüberschriften und alle aktuell eingeblendeten Datenzeilen in ihrer Tabellenreihenfolge. **Download CSV** speichert dieselben Daten als UTF-8-Datei mit BOM. Unter **Delimiter** kannst du für jede Tabelle zwischen Semikolon (Standard) und Komma wählen. Der Export funktioniert offline mit aktiviertem JavaScript. Blockiert der Browser den Zugriff auf die Zwischenablage, öffnet sich ein Feld mit dem markierten CSV-Text zum manuellen Kopieren.

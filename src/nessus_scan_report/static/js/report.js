@@ -21,7 +21,7 @@ for (const list of document.querySelectorAll("[data-list]")) {
   if (!form) continue;
 
   const search = form.querySelector("[data-search]");
-  const select = form.querySelector("[data-select]");
+  const selects = Array.from(form.querySelectorAll("[data-select]"));
   const result = form.querySelector("[data-result]");
   const empty = list.querySelector("[data-empty]");
   const rows = Array.from(list.querySelectorAll("[data-row]"), (element) => ({
@@ -36,7 +36,7 @@ for (const list of document.querySelectorAll("[data-list]")) {
     let shown = 0;
     for (const row of rows) {
       const match = terms.every((term) => row.text.includes(term))
-        && (!select?.value || row.levels.includes(select.value));
+        && selects.every(select => !select.value || row.levels.includes(select.value));
       row.element.hidden = !match;
       shown += Number(match);
     }
