@@ -45,7 +45,7 @@ class ScanFolder:
     unread_count: Optional[int] = None
 
 @dataclass(frozen=True)
-class Scan:
+class ScanMetadata:
     """
     Represents a scan with its metadata and statistics.
 
@@ -87,68 +87,48 @@ class ScanHistory:
     last_modified: Optional[int] = None
 
 @dataclass(frozen=True)
-class ParsedHost:
-    """
-    Represents a parsed host with its details.
-
-    Attributes:
-        ip (str): The IP address of the host.
-        hostname (Optional[str]): The hostname of the host.
-        os (Optional[str]): The operating system of the host.
-    """
-    ip: str
-    hostname: Optional[str] = None
-    os: Optional[str] = None
-
-@dataclass(frozen=True)
 class Finding:
-    """
-    Represents a finding from a scan.
+    """One ReportItem. Identical records still represent separate export rows."""
 
-    Attributes:
-        host (str): The host where the finding was detected.
-        ip (str): The IP address of the host.
-        name (str): The name of the finding.
-        severity (Severity): The severity level of the finding.
-        cvss (Optional[float]): The CVSS score of the finding.
-        port (Optional[int]): The port associated with the finding.
-        proto (Optional[str]): The protocol associated with the finding.
-        plugin_id (Optional[int]): The plugin ID that detected the finding.
-        fqdn (Optional[str]): The fully qualified domain name of the host.
-        os (Optional[str]): The operating system of the host.
-        description (Optional[str]): A description of the finding.
-        solution (Optional[str]): A suggested solution for the finding.
-    """
-    host: str
-    ip: str
+    plugin_id: int | None
     name: str
+    family: str
     severity: Severity
-    cvss: Optional[float] = None
-    port: Optional[int] = None
-    proto: Optional[str] = None
-    plugin_id: Optional[int] = None
-    fqdn: Optional[str] = None
-    os: Optional[str] = None
-    description: Optional[str] = None
-    solution: Optional[str] = None
+    port: int | None
+    protocol: str
+    service: str
+    cves: tuple[str, ...]
+    cpe: tuple[str, ...]
+    synopsis: str
+    solution: str
+    plugin_output: str
+    cvss: tuple[str, float] | None
+    vpr: float | None
+    description: str = ""
+
 
 @dataclass(frozen=True)
-class ParsedResult:
-    """
-    Parser-DTO: Represents the parsed result of a scan, including summaries and detailed findings.
+class Asset:
+    """One ReportHost. Its identifier is local to this report."""
 
-    Attributes:
-        summary_total_findings (int): The total number of findings in the scan.
-        summary_total_hosts (int): The total number of hosts scanned.
-        summary_hosts_with_vulnerabilities (int): The number of hosts with vulnerabilities.
-        findings (List[Finding]): A list of findings from the scan.
-        hosts (List[ParsedHost]): A list of parsed hosts from the scan.
-    """
-    summary_total_findings: int
-    summary_total_hosts: int
-    summary_hosts_with_vulnerabilities: int
-    findings: list[Finding]
-    hosts: list[ParsedHost]
+    id: int
+    name: str
+    ip: str
+    target: str
+    os: str
+    system_type: str
+    credentialed: str
+    started: str
+    finished: str
+    findings: tuple[Finding, ...]
+
+
+@dataclass(frozen=True)
+class Scan:
+    name: str
+    source: str
+    assets: tuple[Asset, ...]
+
 
 @dataclass(frozen=True)
 class ParsedKPIs:
