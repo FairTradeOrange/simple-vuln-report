@@ -15,7 +15,8 @@ function visibleCSV(table, delimiter) {
   const columns = Array.from(header.cells).filter(cell => !cell.hasAttribute("data-csv-skip"));
   const formatRow = row => columns.map(column => csvField(row.cells[column.cellIndex])).join(delimiter);
   const lines = [formatRow(header)];
-  for (const row of table.tBodies[0].rows) {
+  // Folded technology groups still export every matching product across all bodies.
+  for (const row of table.querySelectorAll("tbody > tr")) {
     if (!row.hidden && row.querySelector("th")) lines.push(formatRow(row));
   }
   return { text: lines.join("\r\n") + "\r\n", count: lines.length - 1 };

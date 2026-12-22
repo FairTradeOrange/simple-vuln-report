@@ -4,7 +4,7 @@ from unittest import TestCase
 
 from nessus_scan_parser import NessusXMLParser
 from nessus_scan_report.nessus_report import write_report
-from nessus_scan_report.technologies import parse_cpe, technology_view
+from nessus_scan_report.technologies import parse_cpe, technology_groups, technology_view
 
 
 class TechnologyTest(TestCase):
@@ -40,6 +40,45 @@ class TechnologyTest(TestCase):
         self.assertEqual(parse_cpe("cpe:/a:vendor:some%20product:-"), ("a", "vendor", "some product", ""))
         self.assertEqual(parse_cpe(r"cpe:2.3:o:vendor:foo\:bar:*:*:*:*:*:*:*:*"),
                          ("o", "vendor", "foo:bar", ""))
+
+    def test_annotated_cpes_keep_original_evidence_and_share_product(self):
+        scan = NessusXMLParser().parse(b"""<NessusClientData_v2><Report>
+          <ReportHost name="host"><ReportItem>
+            <cpe>cpe:/a:sap:businessobjects_business_intelligence_platform -> SAP BusinessObjects Business Intelligence Platform</cpe>
+            <cpe>cpe:/a:SAP:BusinessObjects%20Business_Intelligence_Platform:4.3 -> Product label</cpe>
+          </ReportItem></ReportHost>
+        </Report></NessusClientData_v2>""")
+        tech, = technology_view(scan)
+        self.assertEqual(tech["name"], "SAP BusinessObjects Business Intelligence Platform")
+        self.assertEqual(tech["versions"], {"4.3": 1})
+        self.assertEqual(tech["asset_count"], 1)
+        self.assertEqual(len(tech["vendors"]), 1)
+        self.assertEqual(len(tech["observations"]), 2)
+        self.assertTrue(all(" -> " in row.evidence for row in tech["observations"]))
+
+    def test_deployments_require_matching_vendor_and_endpoints_per_asset(self):
+        scan = NessusXMLParser().parse(b"""<NessusClientData_v2><Report>
+          <ReportHost name="same">
+            <ReportItem port="80" protocol="tcp">
+              <cpe>cpe:/a:v:first:1</cpe><cpe>cpe:/a:v:second:2</cpe>
+              <cpe>cpe:/a:v:single</cpe><cpe>cpe:/a:other:third</cpe>
+            </ReportItem>
+            <ReportItem port="443" protocol="tcp"><cpe>cpe:/a:v:swapped</cpe></ReportItem>
+            <ReportItem port="80" protocol="udp"><cpe>cpe:/a:v:datagram</cpe></ReportItem>
+          </ReportHost>
+          <ReportHost name="same">
+            <ReportItem port="443" protocol="tcp">
+              <cpe>cpe:/a:v:first:1</cpe><cpe>cpe:/a:V:second:2</cpe><cpe>cpe:/a:other:third</cpe>
+            </ReportItem>
+            <ReportItem port="80" protocol="tcp">
+              <cpe>cpe:/a:v:swapped</cpe><cpe>cpe:/a:v:another</cpe>
+            </ReportItem>
+          </ReportHost>
+        </Report></NessusClientData_v2>""")
+        groups = technology_groups(technology_view(scan))
+        self.assertEqual(len(groups), 6)
+        self.assertEqual([[t["name"] for t in group] for group in groups if len(group) > 1],
+                         [["first", "second"]])
 
     def test_same_product_name_different_vendors(self):
         scan = NessusXMLParser().parse(b"""<NessusClientData_v2><Report>

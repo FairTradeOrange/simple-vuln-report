@@ -31,6 +31,12 @@ Wenn `-o` fehlt, wird die Ausgabe neben der Eingabedatei mit der Endung `.html` 
 
 Unter `#technologies` kannst du Produkte nach Name, Hersteller, Version, Host oder IP suchen und die Ergebnisse nach Kategorie und Quelle filtern. Die Produktansicht, etwa `#technology-nginx`, verlinkt auf die beobachteten Assets und die zugehörigen Plugin-Ausgaben. Beide Tabellen unterstützen CSV. Die Erkennung läuft lokal und wertet auch informative Befunde aus.
 
+Die Übersicht zeigt die Anzahl der betroffenen Assets. Ein Klick auf die Zahl oder den Produktnamen öffnet die Nachweise. Bei mehr als zehn Beobachtungen kannst du dort direkt nach einem Host, einer Version oder einem Port suchen. Der CSV-Export der Übersicht enthält weiterhin alle Hostnamen in der Spalte **Assets affected**.
+
+Mit JavaScript fasst die Übersicht Produkte in aufklappbaren Gruppen zusammen, wenn die Hersteller bekannt und identisch sind und auf denselben Assets jeweils dieselben Ports und Protokolle vorkommen. Eine gleiche Anzahl von Assets allein reicht dafür nicht aus. Suche und Filter zeigen die passenden Produkte einzeln. Der CSV-Export enthält jedes passende Produkt, auch bei eingeklappten Gruppen.
+
+Der Report gleicht bei CPE-Produktnamen Groß- und Kleinschreibung, Unterstriche und Leerzeichen an. Zusätze nach `->` dienen nur als mögliche Anzeigenamen. Die ursprüngliche CPE-Angabe bleibt in den Nachweisen erhalten.
+
 Hersteller und Versionen kommen aus CPE-Angaben am Host oder im Befund (URI und CPE 2.3). Die Versionsverteilung zählt ein Asset je beobachteter Version einmal. Bei mehreren Versionen können sich die Gruppen überschneiden. „Unknown“ zählt nur Assets ohne konkrete Versionsangabe für das Produkt. Die Tabelle darunter zeigt die Angabe jeder einzelnen Beobachtung. „Inventory“ kennzeichnet Befunde mit gesetztem `asset_inventory`-Flag.
 
 Treffer in Plugin-Metadaten, Diensten oder Plugin-Ausgaben sind Hinweise, keine Installationsnachweise. Das Betriebssystem aus den Hosteigenschaften ergänzt fehlende Host-CPEs. Der Report leitet aus Freitext keine Versionsnummern ab.

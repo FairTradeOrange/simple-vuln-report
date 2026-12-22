@@ -46,7 +46,11 @@ class TableExportTest(TestCase):
         self.page = self.browser.new_page()
         self.addCleanup(self.page.close)
         self.page.set_default_timeout(3000)
-        self.page.set_content(self.html)
+        self.load_report(self.html)
+
+    def load_report(self, html):
+        self.page.goto("about:blank")
+        self.page.set_content(html)
         # Keep test data out of the system clipboard.
         self.page.evaluate("""Object.defineProperty(navigator, 'clipboard', {
             configurable: true, value: {writeText: async text => { window.copied = text; }}
@@ -85,11 +89,50 @@ class TableExportTest(TestCase):
         pane.locator("[data-select]").last.select_option(label="Plugin metadata")
         pane.locator("[data-search]").fill("alpha")
         self.assertEqual(self.copy()[1][0], "nginx")
-        pane.locator('a[href="#technology-nginx"]').click()
+        pane.locator('.tech-badge[href="#technology-nginx"]').click()
         self.page.locator("#technology-nginx .csv-controls").wait_for()
         self.assertIn("Plugin metadata", self.copy()[1])
         self.page.locator('#technology-nginx a[href="#asset-1-plugin-42"]').click()
         self.page.locator("#asset-1-plugin-42 article").wait_for()
+
+    def test_large_technology_groups(self):
+        hosts = "".join(f"""
+          <ReportHost name="host-{i}.example.test">
+            <ReportItem pluginID="42" port="443" protocol="tcp" pluginName="Inventory">
+              <cpe>cpe:/a:sap:businessobjects_business_intelligence_platform -> SAP BusinessObjects Business Intelligence Platform</cpe>
+              <cpe>cpe:/a:sap:widget:{i}</cpe>
+              <cpe>cpe:/a:other:separate</cpe>
+            </ReportItem>
+          </ReportHost>""" for i in range(1, 71))
+        xml = f"<NessusClientData_v2><Report>{hosts}</Report></NessusClientData_v2>"
+        with TemporaryDirectory() as directory:
+            output = Path(directory) / "report.html"
+            write_report(NessusXMLParser().parse(xml.encode()), output)
+            self.load_report(output.read_text(encoding="utf-8"))
+        self.go("technologies")
+        pane = self.page.locator("#technologies")
+        self.assertEqual(pane.locator("tbody tr:visible").count(), 2)
+        header, *rows = self.copy()
+        self.assertEqual(len(rows), 3)
+        self.assertTrue(all(len(row[header.index("Assets affected")].split(", ")) == 70 for row in rows))
+        self.assertEqual(len(rows[1][header.index("Versions")].split(", ")), 70)
+        pane.locator(".tech-toggle").click()
+        self.assertEqual(pane.locator("[data-row]:visible").count(), 3)
+        badge = pane.locator(".tech-badge").first
+        self.assertEqual(badge.inner_text(), "SAP BusinessObjects Business Intelligence Platform")
+        for width in (1440, 1101, 768, 375):
+            self.page.set_viewport_size({"width": width, "height": 850})
+            self.assertTrue(pane.locator(".table-wrap").evaluate("el => el.scrollWidth <= el.clientWidth"))
+            self.assertLess(badge.bounding_box()["height"], 55)
+            self.assertGreater(badge.bounding_box()["width"], 200)
+        pane.locator(".tech-toggle").click()
+        pane.locator("[data-search]").fill("host-70 businessobjects")
+        self.assertEqual(self.copy()[1:], rows[:1])
+        pane.locator(".numeric a:visible").click()
+        self.page.locator(".pane:visible [data-search]").fill("host-70")
+        self.assertEqual(len(self.copy()), 2)
+        self.page.locator('.pane:visible a[href="#asset-70-plugin-42"]').click()
+        self.page.locator("#asset-70-plugin-42 article").wait_for()
 
     def test_filters_and_empty_results(self):
         self.go("vulnerabilities")
