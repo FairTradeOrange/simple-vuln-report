@@ -1,0 +1,9 @@
+{
+    "folders": [
+        folder Resource
+    ],
+    "scans": [
+        scan Resource
+    ],
+    "timestamp": {integer}
+}

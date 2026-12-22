@@ -1,0 +1,36 @@
+{
+  "assets": [
+    {
+      "ipv4": [
+        "192.0.2.57",
+        "192.0.2.177"
+      ],
+      "operating_system": [
+        "Linux Kernel 2.6.32-71.el6.i686 on Red Hat Enterprise Linux Server release 6.0 (Santiago)"
+      ],
+      "ssh_fingerprint": "423fa07b4a12f386149e09ea10021a89",
+      "bios_uuid": "d965e0f6-642d-485a-85ea-52baa9689a5b",
+      "installed_software": [
+        "cpe:/a:apple:itunes:12.8",
+        "cpe:/a:apple:quicktime:7.7.3",
+        "cpe:/a:openbsd:openssh:6.9"
+      ]
+    },
+    {
+      "mac_address": [
+        "00-00-5E-00-53-00",
+        "00-00-5E-00-53-FF" ],
+      "netbios_name": "COMPUTERNAME1",
+      "fqdn": [
+        "example.com"
+      ],
+      "installed_software": [
+        "cpe:/a:apple:itunes:12.8",
+        "cpe:/a:apple:quicktime:7.7.3",
+        "cpe:/a:openbsd:openssh:6.9",
+        "cpe:/a:google:chrome"
+      ]
+    }
+  ],
+    "source": "local_scan"
+}

@@ -1,0 +1,10 @@
+{
+    "host_id": {integer},
+    "hostname": {string},
+    "plugin_id": {integer},
+    "plugin_name": {string},
+    "plugin_family": {string},
+    "count": {integer},
+    "severity_index": {integer},
+    "severity": {integer}
+}

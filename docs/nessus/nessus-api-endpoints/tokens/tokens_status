@@ -1,0 +1,4 @@
+{
+    "status": {string},
+    "message": {string}
+}

@@ -1,0 +1,5 @@
+{
+    "md5sum_wizard_templates": {string},
+    "token": {string},
+    "md5sum_tenable_links": {string}
+}

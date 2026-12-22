@@ -1,0 +1,6 @@
+{
+    "value": {string},
+    "remediation": {string},
+    "hosts": {integer},
+    "vulns": {integer}
+}

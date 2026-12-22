@@ -1,0 +1,183 @@
+###
+# @name Host Findings Executive Summary Report with Filters
+# curl --request POST
+#     --url https://cloud.tenable.com/reports/export
+#     --header 'X-ApiKeys: accessKey=<YOURKEY>;secretKey=<YOURKEY>'
+#     --header 'accept: application/json'
+#     --header 'content-type: application/json'
+#     --data '
+#{
+#  "name": "My Summary Report",
+#  "template_name": "host_vulns_summary",
+#  "filters": [
+#    {
+#      "property": "first_found",
+#      "operator": "gte",
+#      "value": 1701824400000
+#    },
+#    {
+#      "property": "severity",
+#      "operator": "eq",
+#      "value": [
+#        "CRITICAL",
+#        "HIGH"
+#      ]
+#    }
+#  ]
+#}
+#'
+POST https://cloud.tenable.com/reports/export
+X-ApiKeys: accessKey=<YOURKEY>;secretKey=<YOURKEY>
+accept: application/json
+Content-Type: application/json
+
+
+{
+  "name": "My Summary Report",
+  "template_name": "host_vulns_summary",
+  "filters": [
+    {
+      "property": "first_found",
+      "operator": "gte",
+      "value": 1701824400000
+    },
+    {
+      "property": "severity",
+      "operator": "eq",
+      "value": [
+        "CRITICAL",
+        "HIGH"
+      ]
+    }
+  ]
+}
+
+
+###
+# @name Host Findings Vulnerability Details by Plugin Report with Filters
+# curl --request POST
+#     --url https://cloud.tenable.com/reports/export
+#     --header 'X-ApiKeys: accessKey=<YOURKEY>;secretKey=<YOURKEY>'
+#     --header 'accept: application/json'
+#     --header 'content-type: application/json'
+#     --data '
+#{
+#  "name": "My Plugin Report",
+#  "template_name": "host_vulns_by_plugins",
+#  "filters": [
+#    {
+#      "property": "plugin_id",
+#      "operator": "eq",
+#      "value": [
+#        73491,
+#        73412,
+#        113075
+#      ]
+#    },
+#    {
+#      "property": "source",
+#      "operator": "eq",
+#      "value": [
+#        "NESSUS_SCAN"
+#      ]
+#    }
+#  ]
+#}
+#'
+POST https://cloud.tenable.com/reports/export
+X-ApiKeys: accessKey=<YOURKEY>;secretKey=<YOURKEY>
+accept: application/json
+Content-Type: application/json
+
+
+{
+  "name": "My Plugin Report",
+  "template_name": "host_vulns_by_plugins",
+  "filters": [
+    {
+      "property": "plugin_id",
+      "operator": "eq",
+      "value": [
+        73491,
+        73412,
+        113075
+      ]
+    },
+    {
+      "property": "source",
+      "operator": "eq",
+      "value": [
+        "NESSUS_SCAN"
+      ]
+    }
+  ]
+}
+
+
+###
+# @name Host Findings Vulnerability Details by Asset Report with Filters
+# curl --request POST
+#     --url https://cloud.tenable.com/reports/export
+#     --header 'X-ApiKeys: accessKey=<YOURKEY>;secretKey=<YOURKEY>'
+#     --header 'accept: application/json'
+#     --header 'content-type: application/json'
+#     --data '
+#{
+#  "name": "My Asset Report",
+#  "template_name": "host_vulns_by_assets",
+#  "filters": [
+#    {
+#      "property": "asset_tags",
+#      "operator": "eq",
+#      "value": [
+#        {
+#          "key": "OfficeLocation",
+#          "value": [
+#            "Dallas"
+#          ]
+#        },
+#        {
+#          "key": "DeviceType",
+#          "value": [
+#            "Laptop"
+#          ]
+#        }
+#      ]
+#    }
+#  ]
+#}
+#'
+POST https://cloud.tenable.com/reports/export
+X-ApiKeys: accessKey=<YOURKEY>;secretKey=<YOURKEY>
+accept: application/json
+Content-Type: application/json
+
+
+{
+  "name": "My Asset Report",
+  "template_name": "host_vulns_by_assets",
+  "filters": [
+    {
+      "property": "asset_tags",
+      "operator": "eq",
+      "value": [
+        {
+          "key": "OfficeLocation",
+          "value": [
+            "Dallas"
+          ]
+        },
+        {
+          "key": "DeviceType",
+          "value": [
+            "Laptop"
+          ]
+        }
+      ]
+    }
+  ]
+}
+
+
+###
+

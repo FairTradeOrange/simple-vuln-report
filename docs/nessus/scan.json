@@ -1,0 +1,33 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "scan": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "uuid": { "type": "string" },
+          "name": { "type": "string" },
+          "type": { "type": "string" },
+          "owner": { "type": "string" },
+          "folder_id": { "type": "integer" },
+          "read": { "type": "boolean" },
+          "status": { "type": "string" },
+          "shared": { "type": "boolean" },
+          "user_permissions": { "type": "integer" },
+          "creation_date": { "type": "integer" },
+          "last_modification_date": { "type": "integer" },
+          "control": { "type": "boolean" },
+          "enabled": { "type": "boolean" },
+          "starttime": { "type": "string" },
+          "timezone": { "type": "string" },
+          "rrules": { "type": "string" }
+        },
+        "required": ["id", "uuid", "name"]
+      }
+    }
+  }
+}
+

@@ -1,0 +1,15 @@
+{
+"owner_id": 2,
+"schedule_uuid": "template-2abaec51-c243-444a-afe3-673af35b165ac98ab9a2d2e18e78",
+"status": "aborted",
+"is_archived": true,
+"scan_start": 1543870842,
+"owner_uuid": "842f4ba8-1163-4ae4-85bf-c84eefa62cb6",
+"owner": "user2@example.com",
+"targets": "",
+"object_id": 10509951,
+"uuid": "63d15524-fce5-4555-bcd1-5b3172f41925",
+"scan_end": null,
+"scan_type": "remote",
+"name": "Advanced Windows Servers Scan"
+}

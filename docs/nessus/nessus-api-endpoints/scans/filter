@@ -1,0 +1,11 @@
+{
+    "name": {string},
+    "readable_name": {string},
+    "operators": [],
+    "control": {
+        "type": {string},
+        "readable_regest": {string},
+        "regex": {string},
+        "options": []
+    }
+}

@@ -1,0 +1,29 @@
+swagger: "2.0"
+info:
+  title: Title
+  description: Title
+  version: 1.0.0
+host: www
+schemes:
+  - https
+paths:
+
+type: object
+properies:
+    "host_id": { integer },
+    "host_index": { string },
+    "hostname": { string },
+    "progress": { string },
+    "severity": { integer },
+    "critical": { integer },
+    "high": { integer },
+    "medium": { integer },
+    "low": { integer },
+    "info": { integer },
+    "totalchecksconsidered": { integer },
+    "numchecksconsidered": { integer },
+    "scanprogresstotal": { integer },
+    "scanprogresscurrent": { integer },
+    "score": { integer }
+
+  

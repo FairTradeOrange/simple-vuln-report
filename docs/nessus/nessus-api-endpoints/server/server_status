@@ -1,0 +1,4 @@
+{
+    "status": {string},
+    "progress": {integer}
+}

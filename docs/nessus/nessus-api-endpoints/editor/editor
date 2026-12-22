@@ -1,0 +1,10 @@
+{
+    "uuid": {string},
+    "name": {string},
+    "title": {string},
+    "description": {string},
+    "cloud_only": {boolean},
+    "subscription_only": {boolean},
+    "is_agent": {boolean},
+    "more_info": {string}
+}

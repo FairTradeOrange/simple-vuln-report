@@ -1,0 +1,29 @@
+{
+    "info": {
+        "plugindescription": {
+            "severity": {integer},
+            "pluginname": {string},
+            "pluginattributes": {
+                "risk_information": {
+                    "risk_factor": {string}
+                },
+                "plugin_name": {string},
+                "plugin_information": {
+                    "plugin_id": {integer},
+                    "plugin_type": {string},
+                    "plugin_family": {string},
+                    "plugin_modification_date": {string}
+                },
+                "solution": {string},
+                "fname": {string},
+                "synopsis": {string},
+                "description": {string}
+            },
+            "pluginfamily": {string},
+            "pluginid": {integer}
+        }
+    },
+    "output": [
+        plugin_output Resource
+    ]
+}

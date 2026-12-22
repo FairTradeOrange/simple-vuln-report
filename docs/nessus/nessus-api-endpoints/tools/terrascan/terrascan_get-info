@@ -1,0 +1,7 @@
+{
+    "installed": {boolean},
+    "path": {string},
+    "status": {string},
+    "terrascan_desired": {boolean},
+    "version": {string}
+}

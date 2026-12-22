@@ -1,0 +1,64 @@
+{
+    "plugindescription": {
+        "severity": {integer},
+        "pluginname": {string},
+        "pluginattributes": {
+            "solution": {string},
+            "fname": {string},
+            "synopsis": {string},
+            "description": {string},
+            "rhsa": {string},
+            "alas": {string},
+            "see_also": [
+                {string}
+            ],
+            "plugin_name": {string},
+            "osvdb": {string},
+            "risk_information": {
+                "risk_factor": {string},
+                "cvss_base_score": {string},
+                "cvss_vector": {string},
+                "cvss_temporal_vector": {string},
+                "cvss_temporal_score": {string},
+                "stig_severity": {string}
+            },
+            "plugin_information": {
+                "plugin_version": {string},
+                "plugin_id": {integer},
+                "plugin_type": {string},
+                "plugin_family": {string},
+                "plugin_publication_date": {string},
+                "plugin_modification_date": {string}
+            },
+            "vuln_information": {
+                "cpe": {string},
+                "exploit_available": {string},
+                "exploitability_ease": {string},
+                "patch_publication_date": {string},
+                "vuln_publication_date": {string},
+                "exploit_frameworks": [
+                    {
+                        "name": {string},
+                        "exploit": {string},
+                        "package": {string}
+                    }
+                ]
+            },
+            "ref_information": {
+                "ref": [
+                    {
+                        "ext": {string},
+                        "name": {string},
+                        "url": {string},
+                        "values": [
+                            {string}
+                        ]
+                    }
+                ]
+            }
+        },
+        "pluginfamily": {string},
+        "pluginid": {integer},
+        "classname": {string}
+    }
+}

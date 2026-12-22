@@ -1,0 +1,119 @@
+{
+  "pagination": {
+    "offset": 0,
+    "total": 8,
+    "sort": [
+      {
+        "order": "DESC",
+        "name": "start_date"
+      }
+    ],
+    "limit": 50
+  },
+  "history": [
+    {
+      "time_end": 1545945607,
+      "scan_uuid": "fc9dc7c5-8eec-4d39-ad9c-20e833cca69b",
+      "id": 10535512,
+      "is_archived": true,
+      "time_start": 1545945482,
+      "visibility": "public",
+      "targets": {
+        "custom": false,
+        "default": null
+      },
+      "status": "canceled"
+    },
+    {
+      "time_end": 1545945457,
+      "scan_uuid": "9e3a89e5-f3d0-4708-9ec9-403a34e7cd5e",
+      "id": 10535505,
+      "is_archived": true,
+      "time_start": 1545945321,
+      "visibility": "public",
+      "targets": {
+        "custom": false,
+        "default": null
+      },
+      "status": "completed"
+    },
+    {
+      "time_end": 1545944767,
+      "scan_uuid": "72c44ea9-8fcb-4874-b528-eb3537cc0d12",
+      "id": 10535496,
+      "is_archived": true,
+      "time_start": 1545944637,
+      "visibility": "public",
+      "targets": {
+        "custom": false,
+        "default": null
+      },
+      "status": "completed"
+    },
+    {
+      "time_end": 1545877987,
+      "scan_uuid": "350c369f-f7fb-4243-b27b-f3dfcb8c373d",
+      "id": 10534608,
+      "is_archived": true,
+      "time_start": 1545877843,
+      "visibility": "public",
+      "targets": {
+        "custom": false,
+        "default": null
+      },
+      "status": "aborted"
+    },
+    {
+      "time_end": 1545877717,
+      "scan_uuid": "4f1251a2-b60c-4d53-b284-c64dce001416",
+      "id": 10534601,
+      "is_archived": true,
+      "time_start": 1545877590,
+      "visibility": "public",
+      "targets": {
+        "custom": false,
+        "default": null
+      },
+      "status": "aborted"
+    },
+    {
+      "time_end": 1545877057,
+      "scan_uuid": "f0b4a414-c798-498d-a08e-8487f96294dd",
+      "id": 10534598,
+      "is_archived": true,
+      "time_start": 1545876907,
+      "visibility": "public",
+      "targets": {
+        "custom": false,
+        "default": null
+      },
+      "status": "aborted"
+    },
+    {
+      "time_end": 1545871897,
+      "scan_uuid": "5eb404a0-e2ef-4661-b666-a979fbe78929",
+      "id": 10534540,
+      "is_archived": true,
+      "time_start": 1545871758,
+      "visibility": "public",
+      "targets": {
+        "custom": false,
+        "default": null
+      },
+      "status": "aborted"
+    },
+    {
+      "time_end": 1545871177,
+      "scan_uuid": "44c3c504-a0da-4537-8fb8-8d524236675e",
+      "id": 10534536,
+      "is_archived": true,
+      "time_start": 1545871035,
+      "visibility": "public",
+      "targets": {
+        "custom": false,
+        "default": null
+      },
+      "status": "aborted"
+    }
+  ]
+}

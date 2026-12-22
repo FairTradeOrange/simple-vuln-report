@@ -1,0 +1,79 @@
+{
+  "info": {
+    "mac-address": null,
+    "host-fqdn": "matrixcentos5_matrix",
+    "host-ip": "192.0.2.57",
+    "operating-system": [
+      "Linux Kernel 2.6.18-274.el5PAE on CentOS release 5.7 (Final)"
+    ],
+    "host_end": "Fri Dec 7 21:46:59 2018",
+    "host_start": "Fri Dec 7 21:46:59 2018"
+  },
+  "vulnerabilities": [
+    {
+      "count": 7,
+      "host_id": 9,
+      "hostname": "192.0.2.57",
+      "plugin_family": "Port scanners",
+      "plugin_id": 14272,
+      "plugin_name": "Netstat Portscanner (SSH)",
+      "severity": 0,
+      "severity_index": 0,
+      "vuln_index": 0
+    },
+    {
+      "count": 7,
+      "host_id": 9,
+      "hostname": "192.0.2.57",
+      "plugin_family": "Service detection",
+      "plugin_id": 25221,
+      "plugin_name": "Remote listeners enumeration (Linux / AIX)",
+      "severity": 0,
+      "severity_index": 0,
+      "vuln_index": 0
+    },
+    {
+      "count": 4,
+      "host_id": 9,
+      "hostname": "192.0.2.57",
+      "plugin_family": "Service detection",
+      "plugin_id": 11111,
+      "plugin_name": "RPC Services Enumeration",
+      "severity": 0,
+      "severity_index": 0,
+      "vuln_index": 0
+    }
+  ],
+  "compliance": [
+    {
+      "count": 1,
+      "host_id": 9,
+      "hostname": "192.0.2.57",
+      "plugin_family": "Unix Compliance Checks",
+      "plugin_id": "0042cf05a8358f531c68c8bd249a4874",
+      "plugin_name": "BSI-100-2: S 4.105: Telnet should be replaced by SSH.",
+      "severity": 1,
+      "severity_index": 0
+    },
+    {
+      "count": 1,
+      "host_id": 9,
+      "hostname": "192.0.2.57",
+      "plugin_family": "Unix Compliance Checks",
+      "plugin_id": "0483f10c66f3ecf1f2ec55cf47365416",
+      "plugin_name": "BSI-100-2: S 4.105: /usr/X11R6/bin/startx - `xhost +` should never be used.",
+      "severity": 3,
+      "severity_index": 1
+    },
+    {
+      "count": 1,
+      "host_id": 9,
+      "hostname": "192.0.2.57",
+      "plugin_family": "Unix Compliance Checks",
+      "plugin_id": "04a999b7e2dbe28fc1c76b15237a39a2",
+      "plugin_name": "Red Hat 6 is not installed on target",
+      "severity": 2,
+      "severity_index": 2
+    }
+  ]
+}

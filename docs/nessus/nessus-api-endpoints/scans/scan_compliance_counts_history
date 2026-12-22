@@ -1,0 +1,7 @@
+{
+    "total": {integer},
+    "pass": {integer},
+    "warn": {integer},
+    "fail": {integer},
+    "report_date": {integer}
+}

@@ -1,0 +1,129 @@
+### Start API Session
+# @name Start-API
+POST {{nessus_base}}/session
+Content-Type: application/x-www-form-urlencoded
+
+username={{nessus_username}}&password={{nessus_password}}
+// Save Token in local Variables
+> {%
+    client.global.set("token", response.body.token);
+%}
+
+###
+# @name Session-Get
+GET {{nessus_base}}/session
+X-ApiKeys: accessKey={{nessus_access}}; secretKey={{nessus_secret}}
+Content-Type: application/json
+
+###
+# @name Editor-List
+GET {{nessus_base}}/editor/{{type}}/templates
+X-ApiKeys: accessKey={{nessus_access}}; secretKey={{nessus_secret}}
+Content-Type: application/json
+
+###
+# @name Scans-List
+GET {{nessus_base}}/scans
+X-ApiKeys: accessKey={{nessus_access}}; secretKey={{nessus_secret}}
+Content-Type: application/json
+
+###
+# @name Scan-Details
+GET {{nessus_base}}/scans/{{scan_id}}
+X-ApiKeys: accessKey={{nessus_access}}; secretKey={{nessus_secret}}
+Content-Type: application/json
+
+###
+# @name Scan-Export-Request
+POST {{nessus_base}}/scans/{{scan_id}}/export
+X-ApiKeys: accessKey={{nessus_access}}; secretKey={{nessus_secret}}
+Content-Type: application/json
+
+{"format":"nessus","chapters":"vuln_hosts_summary"}
+
+###
+# @name Scan-Export-Status
+GET {{nessus_base}}/scans/{{scan_id}}/export/{{file_id}}/status
+X-ApiKeys: accessKey={{nessus_access}}; secretKey={{nessus_secret}}
+
+###
+# @name Scan-Export-Download
+GET {{nessus_base}}/scans/{{scan_id}}/export/{{file_id}}/download
+X-ApiKeys: accessKey={{nessus_access}}; secretKey={{nessus_secret}}
+
+###
+# @name Scan-Export-Format
+GET {{nessus_base}}/scans/{{scan_id}}/export/formats
+X-ApiKeys: accessKey={{nessus_access}}; secretKey={{nessus_secret}}
+Content-Type: application/json
+
+###
+# @name Scan-Get-Scan-History
+GET {{nessus_base}}/scans/{scan_id}/history/{history_uuid}
+
+###
+# @name Host-Details
+GET {{nessus_base}}/scans/{{scan_id}}/hosts/{{host_id}}
+X-ApiKeys: accessKey={{nessus_access}}; secretKey={{nessus_secret}}
+Content-Type: application/json
+
+###
+# @name Server-Status
+GET {{nessus_base}}/server/status
+X-ApiKeys: accessKey={{nessus_access}}; secretKey={{nessus_secret}}
+Content-Type: application/json
+
+###
+# @name Folders-List
+GET {{nessus_base}}/folders
+X-ApiKeys: accessKey={{nessus_access}}; secretKey={{nessus_secret}}
+Content-Type: application/json
+
+###
+# @name Reports-List-Custom-Reports
+GET {{nessus_base}}/reports/custom/templates
+X-ApiKeys: accessKey={{nessus_access}}; secretKey={{nessus_secret}}
+Content-Type: application/json
+
+###
+# @name Reports-Custom-Report-Details
+GET {{nessus_base}}/reports/custom/templates/{{template_id}}
+X-ApiKeys: accessKey={{nessus_access}}; secretKey={{nessus_secret}}
+Content-Type: application/json
+
+###
+# @name Create-Report
+POST {{nessus_base}}/reports/export
+X-ApiKeys: accessKey={{nessus_access}}; secretKey={{nessus_secret}}
+Accept: application/json
+Content-Type: application/json
+
+{"template_name":"host_vulns_summary"}
+
+###
+#
+GET {{nessus_base}}/was/v2/templates
+X-ApiKeys: accessKey={{nessus_access}}; secretKey={{nessus_secret}}
+Accept: application/json
+Content-Type: application/json
+
+###
+GET {{nessus_base}}/workbenches/vulnerabilities
+X-ApiKeys: accessKey={{nessus_access}}; secretKey={{nessus_secret}}
+Accept: application/json
+Content-Type: application/json
+
+###
+#
+GET {{nessus_base}}/workbenches/assets
+X-ApiKeys: accessKey={{nessus_access}}; secretKey={{nessus_secret}}
+Accept: application/json
+
+###
+#
+GET /folders
+X-ApiKeys: accessKey={{nessus_access}}; secretKey={{nessus_secret}}
+Accept: application/json
+
+###
+#

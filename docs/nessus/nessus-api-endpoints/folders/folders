@@ -1,0 +1,8 @@
+{
+    "id": {integer},
+    "name": {string},
+    "type": {string},
+    "default_tag": {integer},
+    "custom": {integer},
+    "unread_count": {integer}
+}

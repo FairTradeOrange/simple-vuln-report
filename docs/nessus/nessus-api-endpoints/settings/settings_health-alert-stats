@@ -1,0 +1,6 @@
+{
+    "perf_stats_current": health_performance_statistic Resource,
+    "perf_stats_history": [
+        health_performance_statistic Resource
+    ]
+}

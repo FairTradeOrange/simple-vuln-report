@@ -1,0 +1,92 @@
+{
+"scans": [
+{
+"control": true,
+"creation_date": 1667846780,
+"enabled": false,
+"id": 32,
+"last_modification_date": 1667955712,
+"legacy": false,
+"name": "Example Scan 1",
+"owner": "example@example.com",
+"policy_id": 30,
+"read": false,
+"schedule_uuid": "26cf08d3-3f94-79f4-8038-996376eabd4f186741fe15533e70",
+"shared": true,
+"status": "completed",
+"template_uuid": "131a8e52-3ea6-a291-ec0a-d2ff0619c19d7bd788d6be818b65",
+"has_triggers": false,
+"type": "remote",
+"permissions": 16,
+"user_permissions": 128,
+"uuid": "c1d84965-c4c6-47ea-99c6-2111b803bcae",
+"wizard_uuid": "931a8e52-3ea6-a291-ec0a-d2ff0619c19d7bd788d6be818b65",
+"progress": 100,
+"total_targets": 3072
+},
+{
+"control": true,
+"creation_date": 1667846760,
+"enabled": false,
+"id": 29,
+"last_modification_date": 1667951900,
+"legacy": false,
+"name": "Example Scan 2",
+"owner": "example@example.com",
+"policy_id": 27,
+"read": false,
+"schedule_uuid": "461e4ebc-b309-face-6fa1-afa4ba163cb6d84b9dc0a0dc5020",
+"shared": true,
+"status": "completed",
+"template_uuid": "231a8e52-3ea6-a291-ec0a-d2ff0619c19d7bd788d6be818b65",
+"has_triggers": false,
+"type": "remote",
+"permissions": 16,
+"user_permissions": 128,
+"uuid": "a2ae343e-308b-4540-90b9-ceae09641d84",
+"wizard_uuid": "831a8e52-3ea6-a291-ec0a-d2ff0619c19d7bd788d6be818b65",
+"progress": 100,
+"total_targets": 3072
+},
+{
+"control": true,
+"creation_date": 1656499184,
+"enabled": false,
+"id": 14,
+"last_modification_date": 1656499323,
+"legacy": false,
+"name": "Example Scan 3",
+"owner": "system",
+"read": true,
+"schedule_uuid": "bca83022-b67a-5f73-c0ca-db4542057d40fa937bee56c5655b",
+"shared": false,
+"status": "completed",
+"has_triggers": false,
+"type": "pvs",
+"permissions": 0,
+"user_permissions": 128,
+"uuid": "d83acc14-2f92-44d3-a843-80c2c4f35ebf",
+"progress": 100,
+"total_targets": 1
+}
+],
+"folders": [
+{
+"id": 43,
+"name": "My Scans",
+"type": "main",
+"custom": 0,
+"unread_count": 3,
+"default_tag": 1
+},
+{
+"id": 44,
+"name": "Trash",
+"type": "trash",
+"custom": 0,
+"unread_count": 2,
+"default_tag": 0
+}
+],
+"timestamp": 1671477512
+}

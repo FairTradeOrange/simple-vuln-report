@@ -1,0 +1,202 @@
+{
+    "report_options": {
+        "formattingOptions": [
+            {
+                "name": "Page Breaks",
+                "key": "page_breaks"
+            }
+        ],
+        "csvColumns": [
+            {
+                "isDefault": true,
+                "key": "id",
+                "name": "Plugin ID"
+            },
+            {
+                "name": "CVE",
+                "key": "cve",
+                "isDefault": true
+            },
+            {
+                "name": "Plugin ID",
+                "key": "id",
+                "isDefault": true
+            },
+            {
+                "name": "CVE",
+                "key": "cve",
+                "isDefault": true
+            },
+            {
+                "name": "CVSS v2.0 Base Score",
+                "key": "cvss",
+                "isDefault": true
+            },
+            {
+                "name": "Risk",
+                "key": "risk",
+                "isDefault": true
+            },
+            {
+                "name": "Host",
+                "key": "hostname",
+                "isDefault": true
+            },
+            {
+                "name": "Protocol",
+                "key": "protocol",
+                "isDefault": true
+            },
+            {
+                "name": "Port",
+                "key": "port",
+                "isDefault": true
+            },
+            {
+                "name": "Name",
+                "key": "plugin_name",
+                "isDefault": true
+            },
+            {
+                "name": "Synopsis",
+                "key": "synopsis",
+                "isDefault": true
+            },
+            {
+                "name": "Description",
+                "key": "description",
+                "isDefault": true
+            },
+            {
+                "name": "Solution",
+                "key": "solution",
+                "isDefault": true
+            },
+            {
+                "name": "See Also",
+                "key": "see_also",
+                "isDefault": true
+            },
+            {
+                "name": "Plugin Output",
+                "key": "plugin_output",
+                "isDefault": true
+            },
+            {
+                "name": "STIG Severity",
+                "key": "stig_severity",
+                "isDefault": false
+            },
+            {
+                "name": "CVSS v4.0 Base Score",
+                "key": "cvss4_base_score",
+                "isDefault": false
+            },
+            {
+                "name": "CVSS v4.0 Base+Threat Score",
+                "key": "cvss4_bt_score",
+                "isDefault": false
+            },
+            {
+                "name": "CVSS v3.0 Base Score",
+                "key": "cvss3_base_score",
+                "isDefault": false
+            },
+            {
+                "name": "CVSS v2.0 Temporal Score",
+                "key": "cvss_temporal_score",
+                "isDefault": false
+            },
+            {
+                "name": "CVSS v3.0 Temporal Score",
+                "key": "cvss3_temporal_score",
+                "isDefault": false
+            },
+            {
+                "name": "Risk Factor",
+                "key": "risk_factor",
+                "isDefault": false
+            },
+            {
+                "name": "References",
+                "detailColumns": [
+                    {
+                        "name": "BID",
+                        "key": "bid"
+                    },
+                    {
+                        "name": "XREF",
+                        "key": "xref"
+                    },
+                    {
+                        "name": "MSKB",
+                        "key": "mskb"
+                    }
+                ],
+                "key": "references",
+                "isDefault": false
+            },
+            {
+                "name": "Plugin Information",
+                "detailColumns": [
+                    {
+                        "name": "Plugin Publication Date",
+                        "key": "plugin_publication_date"
+                    },
+                    {
+                        "name": "Plugin Modification Date",
+                        "key": "plugin_modification_date"
+                    }
+                ],
+                "key": "plugin_information",
+                "isDefault": false
+            },
+            {
+                "name": "Exploitable With",
+                "detailColumns": [
+                    {
+                        "name": "Metasploit",
+                        "key": "exploit_framework_metasploit"
+                    },
+                    {
+                        "name": "Core Impact",
+                        "key": "exploit_framework_core"
+                    },
+                    {
+                        "name": "CANVAS",
+                        "key": "exploit_framework_canvas"
+                    }
+                ],
+                "key": "exploitable_with",
+                "isDefault": false
+            }
+        ]
+    },
+    "formats": {
+        "custom": [],
+        "export": [
+            {
+                "name": "Nessus",
+                "value": "nessus"
+            },
+            {
+                "name": "Nessus DB",
+                "value": "db"
+            }
+        ],
+        "format": [
+            {
+                "name": "PDF",
+                "value": "pdf"
+            },
+            {
+                "name": "HTML",
+                "value": "html"
+            },
+            {
+                "name": "CSV",
+                "value": "csv"
+            }
+        ]
+    }
+}

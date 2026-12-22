@@ -1,0 +1,19 @@
+{
+    "id": {integer},
+    "uuid": {string},
+    "name": {string},
+    "type": {string},
+    "owner": {string},
+    "folder_id": {integer},
+    "read": {boolean},
+    "status": {string},
+    "shared": {boolean},
+    "user_permissions": {integer},
+    "creation_date": {integer},
+    "last_modification_date": {integer},
+    "control": {boolean},
+    "enabled": {boolean},
+    "starttime": {string},
+    "timezone": {string},
+    "rrules": {string}
+}

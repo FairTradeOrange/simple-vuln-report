@@ -1,0 +1,55 @@
+{
+    "info": {
+        "acls": [
+            permission Resource
+        ],
+        "edit_allowed": {boolean},
+        "status": {string},
+        "policy": {string},
+        "pci-can-upload": {boolean},
+        "hasaudittrail": {boolean},
+        "scan_start": {string},
+        "folder_id": {integer},
+        "targets": {string},
+        "timestamp": {integer},
+        "object_id": {integer},
+        "scanner_name": {string},
+        "haskb": {boolean},
+        "uuid": {string},
+        "hostcount": {integer},
+        "scan_end": {string},
+        "name": {string},
+        "user_permissions": {integer},
+        "control": {boolean}
+    },
+    "hosts": [
+        host Resource
+    ],
+    "comphosts": [
+        host Resource
+    ],
+    "notes": [
+        note Resource
+    ],
+    "remediations": {
+        "remediations": [
+            remediation Resource
+        ],
+        "num_hosts": {integer},
+        "num_cves": {integer},
+        "num_impacted_hosts": {integer},
+        "num_remediated_cves": {integer}
+    },
+    "vulnerabilities": [
+        vulnerability Resource
+    ],
+    "compliance": [
+        vulnerability Resource
+    ],
+    "history": [
+        history Resource
+    ],
+    "filters": [
+        filter Resource
+    ]
+}

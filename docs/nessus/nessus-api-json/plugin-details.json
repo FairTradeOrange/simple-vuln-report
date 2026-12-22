@@ -1,0 +1,39 @@
+{
+  "attributes": [
+    {
+      "attribute_value": "aix_IY19744.nasl",
+      "attribute_name": "fname"
+    },
+    {
+      "attribute_value": "AIX 5.1 : IY19744",
+      "attribute_name": "plugin_name"
+    },
+    {
+      "attribute_value": "$Revision: 1.5 $",
+      "attribute_name": "script_version"
+    },
+    {
+      "attribute_value": "http://www-912.ibm.com/eserver/support/fixes/",
+      "attribute_name": "solution"
+    },
+    {
+      "attribute_value": "High",
+      "attribute_name": "risk_factor"
+    },
+    {
+      "attribute_value": "The remote host is missing AIX Critical Security Patch number IY19744\n(SECURITY: Buffer Overflow in xntpd).\n\nYou should install this patch for your system to be up-to-date.",
+      "attribute_name": "description"
+    },
+    {
+      "attribute_value": "2006/09/16",
+      "attribute_name": "plugin_publication_date"
+    },
+    {
+      "attribute_value": "The remote host is missing a vendor-supplied security patch",
+      "attribute_name": "synopsis"
+    }
+  ],
+  "family_name": "AIX Local Security Checks",
+  "name": "AIX 5.1 : IY19744",
+  "id": 22372
+}

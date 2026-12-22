@@ -45,6 +45,14 @@ class ScanFolder:
     unread_count: Optional[int] = None
 
 @dataclass(frozen=True)
+class ScanDetails:
+    scan_id: int
+    name: str
+    status: str
+    history_id: int | None
+    host_count: int | None
+
+@dataclass(frozen=True)
 class ScanMetadata:
     """
     Represents a scan with its metadata and statistics.

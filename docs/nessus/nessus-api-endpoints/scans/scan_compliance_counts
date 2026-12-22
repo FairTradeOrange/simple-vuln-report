@@ -1,0 +1,6 @@
+{
+    "total": {integer},
+    "pass": {integer},
+    "warn": {integer},
+    "fail": {integer}
+}

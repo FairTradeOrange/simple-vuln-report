@@ -1,0 +1,1366 @@
+{
+    "$schema": "http://json-schema.org/draft-06/schema#",
+    "definitions": {
+        "Hosts": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "info": {
+                    "$ref": "#/definitions/HostsInfo"
+                },
+                "vulnerabilities": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/HostsVulnerability"
+                    }
+                },
+                "compliance": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/Compliance"
+                    }
+                }
+            },
+            "required": [
+                "compliance",
+                "info",
+                "vulnerabilities"
+            ],
+            "title": "Hosts"
+        },
+        "Compliance": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "count": {
+                    "type": "integer"
+                },
+                "host_id": {
+                    "type": "integer"
+                },
+                "hostname": {
+                    "anyOf": [
+                        {
+                            "type": "null"
+                        },
+                        {
+                            "type": "string"
+                        }
+                    ]
+                },
+                "plugin_family": {
+                    "type": "string"
+                },
+                "plugin_id": {
+                    "type": "string"
+                },
+                "plugin_name": {
+                    "type": "string"
+                },
+                "severity": {
+                    "type": "integer"
+                },
+                "severity_index": {
+                    "type": "integer"
+                }
+            },
+            "required": [
+                "count",
+                "host_id",
+                "hostname",
+                "plugin_family",
+                "plugin_id",
+                "plugin_name",
+                "severity",
+                "severity_index"
+            ],
+            "title": "Compliance"
+        },
+        "HostsInfo": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "mac-address": {
+                    "type": "null"
+                },
+                "host-fqdn": {
+                    "type": "string"
+                },
+                "host-ip": {
+                    "type": "string"
+                },
+                "operating-system": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "host_end": {
+                    "type": "string"
+                },
+                "host_start": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "host-fqdn",
+                "host-ip",
+                "host_end",
+                "host_start",
+                "mac-address",
+                "operating-system"
+            ],
+            "title": "HostsInfo"
+        },
+        "HostsVulnerability": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "count": {
+                    "type": "integer"
+                },
+                "host_id": {
+                    "type": "integer"
+                },
+                "hostname": {
+                    "type": "string"
+                },
+                "plugin_family": {
+                    "type": "string"
+                },
+                "plugin_id": {
+                    "type": "integer"
+                },
+                "plugin_name": {
+                    "type": "string"
+                },
+                "severity": {
+                    "type": "integer"
+                },
+                "severity_index": {
+                    "type": "integer"
+                },
+                "vuln_index": {
+                    "type": "integer"
+                }
+            },
+            "required": [
+                "count",
+                "host_id",
+                "hostname",
+                "plugin_family",
+                "plugin_id",
+                "plugin_name",
+                "severity",
+                "severity_index",
+                "vuln_index"
+            ],
+            "title": "HostsVulnerability"
+        },
+        "Scanhistory": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "owner_id": {
+                    "type": "integer"
+                },
+                "schedule_uuid": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "string"
+                },
+                "is_archived": {
+                    "type": "boolean"
+                },
+                "scan_start": {
+                    "type": "integer"
+                },
+                "owner_uuid": {
+                    "type": "string",
+                    "format": "uuid"
+                },
+                "owner": {
+                    "type": "string"
+                },
+                "targets": {
+                    "type": "string"
+                },
+                "object_id": {
+                    "type": "integer"
+                },
+                "uuid": {
+                    "type": "string",
+                    "format": "uuid"
+                },
+                "scan_end": {
+                    "type": "null"
+                },
+                "scan_type": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "pagination": {
+                    "$ref": "#/definitions/Pagination"
+                },
+                "history": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/ScanhistoryHistory"
+                    }
+                }
+            },
+            "required": [],
+            "title": "Scanhistory"
+        },
+        "ScanhistoryHistory": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "time_end": {
+                    "type": "integer"
+                },
+                "scan_uuid": {
+                    "type": "string",
+                    "format": "uuid"
+                },
+                "id": {
+                    "type": "integer"
+                },
+                "is_archived": {
+                    "type": "boolean"
+                },
+                "time_start": {
+                    "type": "integer"
+                },
+                "visibility": {
+                    "type": "string"
+                },
+                "targets": {
+                    "$ref": "#/definitions/Targets"
+                },
+                "status": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "id",
+                "is_archived",
+                "scan_uuid",
+                "status",
+                "targets",
+                "time_end",
+                "time_start",
+                "visibility"
+            ],
+            "title": "ScanhistoryHistory"
+        },
+        "Targets": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "custom": {
+                    "type": "boolean"
+                },
+                "default": {
+                    "type": "null"
+                }
+            },
+            "required": [
+                "custom",
+                "default"
+            ],
+            "title": "Targets"
+        },
+        "Pagination": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "offset": {
+                    "type": "integer"
+                },
+                "total": {
+                    "type": "integer"
+                },
+                "sort": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/Sort"
+                    }
+                },
+                "limit": {
+                    "type": "integer"
+                }
+            },
+            "required": [
+                "limit",
+                "offset",
+                "sort",
+                "total"
+            ],
+            "title": "Pagination"
+        },
+        "Sort": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "order": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "name",
+                "order"
+            ],
+            "title": "Sort"
+        },
+        "Folders": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "folders": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/Folders"
+                    }
+                },
+                "unread_count": {
+                    "type": "integer"
+                },
+                "custom": {
+                    "type": "integer"
+                },
+                "default_tag": {
+                    "type": "integer"
+                },
+                "type": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "integer"
+                }
+            },
+            "required": [],
+            "title": "Folders"
+        },
+        "Plugins": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "data": {
+                    "$ref": "#/definitions/Data"
+                },
+                "size": {
+                    "type": "integer"
+                },
+                "params": {
+                    "$ref": "#/definitions/Params"
+                },
+                "total_count": {
+                    "type": "integer"
+                },
+                "attributes": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/Attribute"
+                    }
+                },
+                "family_name": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "integer"
+                }
+            },
+            "required": [],
+            "title": "Plugins"
+        },
+        "Attribute": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "attribute_value": {
+                    "type": "string",
+                    "qt-uri-protocols": [
+                        "http"
+                    ]
+                },
+                "attribute_name": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "attribute_name",
+                "attribute_value"
+            ],
+            "title": "Attribute"
+        },
+        "Data": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "plugin_details": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/PluginDetail"
+                    }
+                }
+            },
+            "required": [
+                "plugin_details"
+            ],
+            "title": "Data"
+        },
+        "PluginDetail": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "id": {
+                    "type": "integer"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "attributes": {
+                    "$ref": "#/definitions/Attributes"
+                }
+            },
+            "required": [
+                "attributes",
+                "id",
+                "name"
+            ],
+            "title": "PluginDetail"
+        },
+        "Attributes": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "plugin_modification_date": {
+                    "type": "string",
+                    "format": "date-time"
+                },
+                "plugin_version": {
+                    "type": "string"
+                },
+                "exploited_by_malware": {
+                    "type": "boolean"
+                },
+                "description": {
+                    "type": "string"
+                },
+                "unsupported_by_vendor": {
+                    "type": "boolean"
+                },
+                "cvss_temporal_score": {
+                    "type": "integer"
+                },
+                "patch_publication_date": {
+                    "type": "string",
+                    "format": "date-time"
+                },
+                "see_also": {
+                    "type": "array",
+                    "items": {
+                        "type": "string",
+                        "format": "uri",
+                        "qt-uri-protocols": [
+                            "http"
+                        ]
+                    }
+                },
+                "default_account": {
+                    "type": "boolean"
+                },
+                "exploit_available": {
+                    "type": "boolean"
+                },
+                "cve": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "exploit_framework_canvas": {
+                    "type": "boolean"
+                },
+                "cvss_base_score": {
+                    "type": "number"
+                },
+                "solution": {
+                    "type": "string"
+                },
+                "cvss_vector": {
+                    "$ref": "#/definitions/CvssVector"
+                },
+                "exploit_framework_exploithub": {
+                    "type": "boolean"
+                },
+                "cpe": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "plugin_publication_date": {
+                    "type": "string",
+                    "format": "date-time"
+                },
+                "exploit_framework_core": {
+                    "type": "boolean"
+                },
+                "in_the_news": {
+                    "type": "boolean"
+                },
+                "has_patch": {
+                    "type": "boolean"
+                },
+                "xref": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "malware": {
+                    "type": "boolean"
+                },
+                "exploit_framework_d2_elliot": {
+                    "type": "boolean"
+                },
+                "xrefs": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/Xref"
+                    }
+                },
+                "risk_factor": {
+                    "type": "string"
+                },
+                "synopsis": {
+                    "type": "string"
+                },
+                "cvss3_temporal_score": {
+                    "type": "integer"
+                },
+                "exploited_by_nessus": {
+                    "type": "boolean"
+                },
+                "cvss3_base_score": {
+                    "type": "integer"
+                },
+                "exploit_framework_metasploit": {
+                    "type": "boolean"
+                },
+                "plugin_type": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "cpe",
+                "cvss3_base_score",
+                "cvss3_temporal_score",
+                "cvss_base_score",
+                "cvss_temporal_score",
+                "default_account",
+                "description",
+                "exploit_available",
+                "exploit_framework_canvas",
+                "exploit_framework_core",
+                "exploit_framework_d2_elliot",
+                "exploit_framework_exploithub",
+                "exploit_framework_metasploit",
+                "exploited_by_malware",
+                "exploited_by_nessus",
+                "has_patch",
+                "in_the_news",
+                "malware",
+                "patch_publication_date",
+                "plugin_modification_date",
+                "plugin_publication_date",
+                "plugin_type",
+                "plugin_version",
+                "risk_factor",
+                "see_also",
+                "solution",
+                "synopsis",
+                "unsupported_by_vendor",
+                "xref",
+                "xrefs"
+            ],
+            "title": "Attributes"
+        },
+        "CvssVector": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "raw": {
+                    "type": "string"
+                },
+                "AccessVector": {
+                    "type": "string"
+                },
+                "Availability-Impact": {
+                    "type": "string"
+                },
+                "Authentication": {
+                    "type": "string"
+                },
+                "Integrity-Impact": {
+                    "type": "string"
+                },
+                "AccessComplexity": {
+                    "type": "string"
+                },
+                "Confidentiality-Impact": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "AccessComplexity",
+                "AccessVector",
+                "Authentication",
+                "Availability-Impact",
+                "Confidentiality-Impact",
+                "Integrity-Impact",
+                "raw"
+            ],
+            "title": "CvssVector"
+        },
+        "Xref": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "type": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "id",
+                "type"
+            ],
+            "title": "Xref"
+        },
+        "Params": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "page": {
+                    "type": "integer"
+                },
+                "size": {
+                    "type": "integer"
+                },
+                "last_updated": {
+                    "type": "string",
+                    "format": "date"
+                }
+            },
+            "required": [
+                "last_updated",
+                "page",
+                "size"
+            ],
+            "title": "Params"
+        },
+        "Scans": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "scans": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/Scan"
+                    }
+                },
+                "folders": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/Folders"
+                    }
+                },
+                "timestamp": {
+                    "type": "integer"
+                },
+                "info": {
+                    "$ref": "#/definitions/ScansInfo"
+                },
+                "history": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/ScansHistory"
+                    }
+                },
+                "hosts": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/Host"
+                    }
+                },
+                "vulnerabilities": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/ScansVulnerability"
+                    }
+                },
+                "comphosts": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/Host"
+                    }
+                },
+                "compliance": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/Compliance"
+                    }
+                },
+                "filters": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/Filter"
+                    }
+                },
+                "notes": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/Note"
+                    }
+                },
+                "remediations": {
+                    "$ref": "#/definitions/Remediations"
+                }
+            },
+            "required": [],
+            "title": "Scans"
+        },
+        "Host": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "asset_id": {
+                    "type": "integer"
+                },
+                "host_id": {
+                    "type": "integer"
+                },
+                "hostname": {
+                    "type": "string"
+                },
+                "progress": {
+                    "type": "string"
+                },
+                "scanprogresscurrent": {
+                    "type": "integer"
+                },
+                "scanprogresstotal": {
+                    "type": "integer"
+                },
+                "numchecksconsidered": {
+                    "type": "integer"
+                },
+                "totalchecksconsidered": {
+                    "type": "integer"
+                },
+                "severitycount": {
+                    "$ref": "#/definitions/Severitycount"
+                },
+                "score": {
+                    "type": "integer"
+                },
+                "info": {
+                    "type": "integer"
+                },
+                "low": {
+                    "type": "integer"
+                },
+                "medium": {
+                    "type": "integer"
+                },
+                "high": {
+                    "type": "integer"
+                },
+                "critical": {
+                    "type": "integer"
+                },
+                "host_index": {
+                    "type": "integer"
+                },
+                "severity": {
+                    "type": "integer"
+                }
+            },
+            "required": [
+                "asset_id",
+                "critical",
+                "high",
+                "host_id",
+                "host_index",
+                "hostname",
+                "info",
+                "low",
+                "medium",
+                "numchecksconsidered",
+                "progress",
+                "scanprogresscurrent",
+                "scanprogresstotal",
+                "score",
+                "severity",
+                "severitycount",
+                "totalchecksconsidered"
+            ],
+            "title": "Host"
+        },
+        "Severitycount": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "item": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/Item"
+                    }
+                }
+            },
+            "required": [
+                "item"
+            ],
+            "title": "Severitycount"
+        },
+        "Item": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "count": {
+                    "type": "integer"
+                },
+                "severitylevel": {
+                    "type": "integer"
+                }
+            },
+            "required": [
+                "count",
+                "severitylevel"
+            ],
+            "title": "Item"
+        },
+        "Filter": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "name": {
+                    "type": "string"
+                },
+                "readable_name": {
+                    "type": "string"
+                },
+                "control": {
+                    "$ref": "#/definitions/Control"
+                },
+                "operators": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "group_name": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "control",
+                "group_name",
+                "name",
+                "operators",
+                "readable_name"
+            ],
+            "title": "Filter"
+        },
+        "Control": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "type": {
+                    "type": "string"
+                },
+                "regex": {
+                    "type": "string"
+                },
+                "readable_regex": {
+                    "type": "string"
+                },
+                "maxlength": {
+                    "type": "integer"
+                },
+                "list": {
+                    "type": "array",
+                    "items": {
+                        "type": "string",
+                        "format": "boolean"
+                    }
+                }
+            },
+            "required": [
+                "type"
+            ],
+            "title": "Control"
+        },
+        "ScansHistory": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "history_id": {
+                    "type": "integer"
+                },
+                "owner_id": {
+                    "type": "integer"
+                },
+                "creation_date": {
+                    "type": "integer"
+                },
+                "last_modification_date": {
+                    "type": "integer"
+                },
+                "uuid": {
+                    "type": "string"
+                },
+                "type": {
+                    "type": "null"
+                },
+                "status": {
+                    "type": "string"
+                },
+                "scheduler": {
+                    "type": "integer"
+                },
+                "alt_targets_used": {
+                    "type": "boolean"
+                },
+                "is_archived": {
+                    "type": "boolean"
+                }
+            },
+            "required": [
+                "alt_targets_used",
+                "creation_date",
+                "history_id",
+                "is_archived",
+                "last_modification_date",
+                "owner_id",
+                "scheduler",
+                "status",
+                "type",
+                "uuid"
+            ],
+            "title": "ScansHistory"
+        },
+        "ScansInfo": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "owner": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "no_target": {
+                    "type": "boolean"
+                },
+                "folder_id": {
+                    "type": "integer"
+                },
+                "control": {
+                    "type": "boolean"
+                },
+                "user_permissions": {
+                    "type": "integer"
+                },
+                "schedule_uuid": {
+                    "type": "string"
+                },
+                "edit_allowed": {
+                    "type": "boolean"
+                },
+                "scanner_name": {
+                    "type": "null"
+                },
+                "policy": {
+                    "type": "null"
+                },
+                "shared": {
+                    "type": "boolean"
+                },
+                "object_id": {
+                    "type": "integer"
+                },
+                "tag_targets": {
+                    "type": "array",
+                    "items": {
+                        "type": "string",
+                        "format": "uuid"
+                    }
+                },
+                "acls": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/ACL"
+                    }
+                },
+                "hostcount": {
+                    "type": "integer"
+                },
+                "uuid": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "string"
+                },
+                "scan_type": {
+                    "type": "null"
+                },
+                "targets": {
+                    "type": "null"
+                },
+                "alt_targets_used": {
+                    "type": "null"
+                },
+                "pci-can-upload": {
+                    "type": "null"
+                },
+                "scan_start": {
+                    "type": "integer"
+                },
+                "timestamp": {
+                    "type": "integer"
+                },
+                "is_archived": {
+                    "type": "boolean"
+                },
+                "scan_end": {
+                    "type": "integer"
+                },
+                "haskb": {
+                    "type": "boolean"
+                },
+                "hasaudittrail": {
+                    "type": "boolean"
+                },
+                "scanner_start": {
+                    "type": "null"
+                },
+                "scanner_end": {
+                    "type": "null"
+                }
+            },
+            "required": [
+                "acls",
+                "alt_targets_used",
+                "control",
+                "edit_allowed",
+                "folder_id",
+                "hasaudittrail",
+                "haskb",
+                "hostcount",
+                "is_archived",
+                "name",
+                "no_target",
+                "object_id",
+                "owner",
+                "pci-can-upload",
+                "policy",
+                "scan_end",
+                "scan_start",
+                "scan_type",
+                "scanner_end",
+                "scanner_name",
+                "scanner_start",
+                "schedule_uuid",
+                "shared",
+                "status",
+                "tag_targets",
+                "targets",
+                "timestamp",
+                "user_permissions",
+                "uuid"
+            ],
+            "title": "ScansInfo"
+        },
+        "ACL": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "permissions": {
+                    "type": "integer"
+                },
+                "owner": {
+                    "anyOf": [
+                        {
+                            "type": "integer"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "display_name": {
+                    "anyOf": [
+                        {
+                            "type": "null"
+                        },
+                        {
+                            "type": "string"
+                        }
+                    ]
+                },
+                "name": {
+                    "anyOf": [
+                        {
+                            "type": "null"
+                        },
+                        {
+                            "type": "string"
+                        }
+                    ]
+                },
+                "id": {
+                    "anyOf": [
+                        {
+                            "type": "integer"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "type": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "display_name",
+                "id",
+                "name",
+                "owner",
+                "permissions",
+                "type"
+            ],
+            "title": "ACL"
+        },
+        "Note": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "message": {
+                    "type": "string"
+                },
+                "title": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "message",
+                "title"
+            ],
+            "title": "Note"
+        },
+        "Remediations": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "num_cves": {
+                    "type": "integer"
+                },
+                "num_hosts": {
+                    "type": "integer"
+                },
+                "num_remediated_cves": {
+                    "type": "integer"
+                },
+                "num_impacted_hosts": {
+                    "type": "integer"
+                },
+                "remediations": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/Remediation"
+                    }
+                }
+            },
+            "required": [
+                "num_cves",
+                "num_hosts",
+                "num_impacted_hosts",
+                "num_remediated_cves",
+                "remediations"
+            ],
+            "title": "Remediations"
+        },
+        "Remediation": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "vulns": {
+                    "type": "integer"
+                },
+                "value": {
+                    "type": "string"
+                },
+                "hosts": {
+                    "type": "integer"
+                },
+                "remediation": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "hosts",
+                "remediation",
+                "value",
+                "vulns"
+            ],
+            "title": "Remediation"
+        },
+        "Scan": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "control": {
+                    "type": "boolean"
+                },
+                "creation_date": {
+                    "type": "integer"
+                },
+                "enabled": {
+                    "type": "boolean"
+                },
+                "id": {
+                    "type": "integer"
+                },
+                "last_modification_date": {
+                    "type": "integer"
+                },
+                "legacy": {
+                    "type": "boolean"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "owner": {
+                    "type": "string"
+                },
+                "policy_id": {
+                    "type": "integer"
+                },
+                "read": {
+                    "type": "boolean"
+                },
+                "schedule_uuid": {
+                    "type": "string"
+                },
+                "shared": {
+                    "type": "boolean"
+                },
+                "status": {
+                    "type": "string"
+                },
+                "template_uuid": {
+                    "type": "string"
+                },
+                "has_triggers": {
+                    "type": "boolean"
+                },
+                "type": {
+                    "type": "string"
+                },
+                "permissions": {
+                    "type": "integer"
+                },
+                "user_permissions": {
+                    "type": "integer"
+                },
+                "uuid": {
+                    "type": "string",
+                    "format": "uuid"
+                },
+                "wizard_uuid": {
+                    "type": "string"
+                },
+                "progress": {
+                    "type": "integer"
+                },
+                "total_targets": {
+                    "type": "integer"
+                }
+            },
+            "required": [
+                "control",
+                "creation_date",
+                "enabled",
+                "has_triggers",
+                "id",
+                "last_modification_date",
+                "legacy",
+                "name",
+                "owner",
+                "permissions",
+                "progress",
+                "read",
+                "schedule_uuid",
+                "shared",
+                "status",
+                "total_targets",
+                "type",
+                "user_permissions",
+                "uuid"
+            ],
+            "title": "Scan"
+        },
+        "ScansVulnerability": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "count": {
+                    "type": "integer"
+                },
+                "plugin_id": {
+                    "type": "integer"
+                },
+                "plugin_name": {
+                    "type": "string"
+                },
+                "severity": {
+                    "type": "integer"
+                },
+                "plugin_family": {
+                    "type": "string"
+                },
+                "vuln_index": {
+                    "type": "integer"
+                }
+            },
+            "required": [
+                "count",
+                "plugin_family",
+                "plugin_id",
+                "plugin_name",
+                "severity",
+                "vuln_index"
+            ],
+            "title": "ScansVulnerability"
+        }
+    }
+}

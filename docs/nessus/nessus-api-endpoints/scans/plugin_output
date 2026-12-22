@@ -1,0 +1,6 @@
+{
+    "plugin_output": {string},
+    "hosts": {string},
+    "severity": {integer},
+    "ports": {}
+}

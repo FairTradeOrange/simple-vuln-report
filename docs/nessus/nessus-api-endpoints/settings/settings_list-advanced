@@ -1,0 +1,7 @@
+{
+    "restart_status": {boolean},
+    "running_scans_count": {integer},
+    "settings": {
+        "{Category Name}": category Resource
+    }
+}

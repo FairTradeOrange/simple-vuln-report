@@ -1,0 +1,4 @@
+{
+    "accessKey": {string},
+    "secretKey": {string}
+}

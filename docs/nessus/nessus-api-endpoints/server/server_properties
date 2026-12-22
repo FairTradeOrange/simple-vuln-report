@@ -1,0 +1,42 @@
+{
+    "capabilities": {
+        "multi_scanner": {boolean},
+        "multi_user": {string},
+        "report_email_config": {boolean}
+    },
+    "enterprise": {boolean},
+    "expiration": {integer},
+    "expiration_time": {integer},
+    "idle_timeout": {integer},
+    "license": {
+        "agents": {integer},
+        "expiration_date": {string},
+        "ips": {integer},
+        "scanners": {integer}
+    },
+    "loaded_plugin_set": {string},
+    "login_banner": {boolean},
+    "nessus_type": {string},
+    "nessus_ui_version": {string},
+    "notifications": [
+        {
+            "type": {string},
+            "message": {string}
+        }
+    ],
+    "plugin_set": {string},
+    "scanner_boottime": {integer},
+    "server_version": {string},
+    "server_build": {string},
+    "server_uuid": {string},
+    "terrascan_desired": {boolean},
+    "terrascan_installed": {boolean},
+    "terrascan_version": {string},
+    "update": [
+        {
+            "href": {string},
+            "new_version": {boolean},
+            "restart": {boolean}
+        }
+    ]
+}

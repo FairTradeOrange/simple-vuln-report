@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "host_id": {integer},
+    "host_index": {string},
+    "hostname": {string},
+    "progress": {string},
+    "severity": {integer},
+    "critical": {integer},
+    "high": {integer},
+    "medium": {integer},
+    "low": {integer},
+    "info": {integer},
+    "totalchecksconsidered": {integer},
+    "numchecksconsidered": {integer},
+    "scanprogresstotal": {integer},
+    "scanprogresscurrent": {integer},
+    "score": {integer}
+}

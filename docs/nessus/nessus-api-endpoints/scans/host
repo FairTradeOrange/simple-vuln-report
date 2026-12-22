@@ -1,0 +1,16 @@
+{
+    "info": {
+        "host_start": {string},
+        "mac-address": {string},
+        "host-fqdn": {string},
+        "host_end": {string},
+        "operating-system": {string},
+        "host-ip": {string}
+    },
+    "compliance": [
+        host_compliance Resource
+    ],
+    "vulnerabilities": [
+        host_vulnerability Resource
+    ]
+}

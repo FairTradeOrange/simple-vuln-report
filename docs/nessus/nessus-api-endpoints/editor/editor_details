@@ -1,0 +1,70 @@
+{
+    "title": {string},
+    "name": {string},
+    "is_agent": {boolean},
+    "filter_attributes": [
+        filter Resource
+    ],
+    "settings": {
+        "basic": {
+            "title": {string},
+            "groups": [
+                group Resource
+            ],
+            "inputs": [
+                input Resource
+            ]
+        },
+        "discovery": {
+            "title": {string},
+            "groups": [
+                group Resource
+            ],
+            "modes": [
+                mode Resource
+            ]
+        },
+        "assessment": {
+            "title": {string},
+            "groups": [
+                group Resource
+            ],
+            "modes": [
+                mode Resource
+            ]
+        },
+        "report": {
+            "title": {string},
+            "modes": [
+                mode Resource
+            ],
+            "sections": [
+                section Resource
+            ]
+        },
+        "advanced": {
+            "title": {string},
+            "modes": [
+                mode Resource
+            ],
+            "sections": [
+                section Resource
+            ]
+        }
+    },
+    "credentials": {
+        "data": [
+            credential Resource
+        ]
+    },
+    "compliance": {
+        "data": [
+            audit Resource
+        ]
+    },
+    "plugins": {
+        "families": [
+            family Resource
+        ]
+    }
+}
