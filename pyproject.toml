@@ -17,6 +17,11 @@ dependencies = [
 ]
 keywords = ["nessus", "reporting", "development", "security", "vulnerability", "scan"]
 
+[project.optional-dependencies]
+api = [
+    "requests>=2.34.2",
+]
+
 [project.urls]
 "Homepage" = "https://github.com/FairTradeOrange/simple-vuln-report"
 "Bug Reports" = "https://github.com/FairTradeOrange/simple-vuln-report/issues"

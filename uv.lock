@@ -223,12 +223,19 @@ dependencies = [
     { name = "requests" },
 ]
 
+[package.optional-dependencies]
+api = [
+    { name = "requests" },
+]
+
 [package.metadata]
 requires-dist = [
     { name = "defusedxml", specifier = ">=0.7.1,<1" },
     { name = "jinja2", specifier = ">=3.1.6,<4" },
     { name = "requests", specifier = ">=2.34.2" },
+    { name = "requests", marker = "extra == 'api'", specifier = ">=2.34.2" },
 ]
+provides-extras = ["api"]
 
 [[package]]
 name = "requests"

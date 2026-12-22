@@ -67,3 +67,30 @@ and responsive layouts.
 - Keep unrelated changes separate.
 - Do not commit generated reports.
 - Push only when explicitly requested.
+
+## Reporting semantics
+
+- Only Low, Medium, High and Critical findings count
+  towards vulnerability statistics.
+- Informational findings remain available for inventory
+  and technical analysis.
+- Do not use plugin counts as a risk metric.
+- Preserve individual finding instances.
+- Count affected assets by their report-local asset ID.
+- Keep original remediation guidance traceable.
+- Treat missing remediation guidance separately.
+- Never generate undocumented remediation instructions.
+
+## API integration
+
+- API support must remain optional.
+- Local report generation must work without API access.
+- Never include credentials in generated reports.
+- Preserve TLS certificate verification.
+- Use mocked API responses for automated tests.
+
+## Export requirements
+
+- Preserve active table filters when exporting.
+- Escape untrusted spreadsheet values.
+- Keep all export functionality available offline.
