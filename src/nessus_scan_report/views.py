@@ -6,6 +6,7 @@ from typing import cast
 
 from nessus_core.enums import SEVERITY_LABEL, VULNERABILITY_LEVELS, Severity
 from nessus_core.models import Asset, Finding, Scan
+from nessus_scan_report.remediation import remediation_view
 
 # Known technologies mapped to patterns matched against plugin names, CPE
 # identifiers, service names and plugin output text.  Patterns are matched
@@ -191,6 +192,7 @@ def report_view(scan: Scan) -> dict:
         "assets": assets,
         "plugins": plugins,
         "technologies": technology_view(assets),
+        "remediation": remediation_view(scan),
         "plugin_count": len(occurrences),
         "unidentified_count": len(unidentified),
         "top_plugins": top_plugins,

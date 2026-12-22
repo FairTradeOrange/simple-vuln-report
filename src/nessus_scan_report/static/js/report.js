@@ -1,7 +1,7 @@
 const navigation = document.querySelectorAll("[data-nav]");
 
 function updateNav() {
-  const section = document.querySelector(".pane:target")?.dataset.pane || "overview";
+  const section = document.getElementById(location.hash.slice(1))?.dataset.pane || "overview";
   for (const link of navigation) {
     if (link.hash === "#" + section) {
       link.setAttribute("aria-current", "page");
