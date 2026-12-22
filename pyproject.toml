@@ -21,6 +21,9 @@ keywords = ["nessus", "reporting", "development", "security", "vulnerability", "
 api = [
     "requests>=2.34.2",
 ]
+web = [
+    "waitress>=3.0.2,<4",
+]
 
 [project.urls]
 "Homepage" = "https://github.com/FairTradeOrange/simple-vuln-report"
@@ -29,6 +32,7 @@ api = [
 [project.scripts]
 nessus-scan-report = "nessus_scan_report.nessus_report:main"
 nessus-storage = "nessus_storage.cli:main"
+nessus-web = "nessus_web.cli:main"
 
 [build-system]
 requires = ["uv_build>=0.13.13,<0.14.0"]
@@ -41,4 +45,5 @@ module-name = [
     "nessus_api_client",
     "nessus_scan_parser",
     "nessus_storage",
+    "nessus_web",
 ]

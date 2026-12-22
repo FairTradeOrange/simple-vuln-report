@@ -71,12 +71,21 @@
     </nav>
     <div class="sidebar-footer">
       <span class="offline-dot" aria-hidden="true"></span>
-      Local HTML report
+      {{ 'Local archive · Read only' if web_id else 'Local HTML report' }}
     </div>
   </aside>
 
   <main class="main">
-    <div class="topbar"><span class="format">NESSUS XML</span><span class="source-name">{{ scan.source }}</span></div>
+    <div class="topbar">
+      {% if web_id %}
+      <a class="text-link" href="/">← Report Library</a>
+      <span class="format">#{{ web_id }}</span>
+      <span class="source-name">{{ scan.source }}</span>
+      <a class="text-link" href="/reports/{{ web_id }}/download" download>Download HTML</a>
+      {% else %}
+      <span class="format">NESSUS XML</span><span class="source-name">{{ scan.source }}</span>
+      {% endif %}
+    </div>
 
     <section class="pane" id="overview" data-pane="overview" aria-labelledby="overview-title">
       <header class="page-header">

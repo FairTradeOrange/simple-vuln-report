@@ -1,11 +1,10 @@
-"""Publish an offline index and standalone reports from the local archive."""
+"""Render the shared library index and publish standalone reports."""
 
-from collections import Counter
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from nessus_core.enums import SEVERITY_LABEL, VULNERABILITY_LEVELS
-from nessus_scan_report.nessus_report import write_html, write_report
+from nessus_scan_report.nessus_report import render_html, write_html, write_report
 from nessus_storage.repository import SQLiteScanRepository, StoredRun
 
 
@@ -28,36 +27,32 @@ def _check_destination(output: Path, filenames: set[str]) -> None:
             raise ValueError(f"Unexpected library entry {path}. Choose a new output directory.")
 
 
-def _render_run(archive: SQLiteScanRepository, run: StoredRun, destination: Path) -> dict:
-    scan = archive.get(run.id)
-    write_report(scan, destination)
-    counts = Counter(f.severity for asset in scan.assets for f in asset.findings)
-    return {
-        "run": run, "filename": destination.name, "counts": counts,
-        "total": sum(counts[level] for level in VULNERABILITY_LEVELS),
-    }
+def render_library(runs: list[StoredRun], *, web: bool = False) -> str:
+    return render_html("templates/library.html.j2", runs=runs, web=web,
+                       levels=VULNERABILITY_LEVELS[::-1], labels=SEVERITY_LABEL)
 
 
 def publish_library(archive: SQLiteScanRepository, output: Path) -> int:
     """Generate all pages locally, keeping just one scan in memory at a time."""
     if archive.path.is_relative_to(output.resolve()):
         raise ValueError("Keep the SQLite archive outside the library directory.")
-    runs = {f"scan-{run.id}.html": run for run in archive.list_runs()}
-    _check_destination(output, set(runs))
+    runs = archive.list_runs()
+    filenames = {run.filename for run in runs}
+    _check_destination(output, filenames)
     output.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=output.parent) as temp:
         stage = Path(temp)
         reports = stage / "reports"
         reports.mkdir(mode=0o700)
-        rows = [_render_run(archive, run, reports / name) for name, run in runs.items()]
-        write_html("templates/library.html.j2", stage / "index.html", rows=rows,
-                   levels=VULNERABILITY_LEVELS[::-1], labels=SEVERITY_LABEL)
+        for run in runs:
+            write_report(archive.get(run.id), reports / run.filename)
+        write_html(render_library(runs), stage / "index.html")
 
         # A failed render leaves the previous library intact. Install the index last.
-        _check_destination(output, set(runs))
+        _check_destination(output, filenames)
         output.mkdir(mode=0o700, exist_ok=True)
         (output / "reports").mkdir(mode=0o700, exist_ok=True)
-        for filename in runs:
+        for filename in filenames:
             (reports / filename).replace(output / "reports" / filename)
         (stage / "index.html").replace(output / "index.html")
     return len(runs)

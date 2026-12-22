@@ -1,13 +1,13 @@
 """Append-only snapshots of parsed scans. No HTML or original XML is stored."""
 
-from collections import defaultdict
+from collections import Counter, defaultdict
 from contextlib import closing, contextmanager
 from dataclasses import dataclass
 import json
 from pathlib import Path
 import sqlite3
 
-from nessus_core.enums import Severity
+from nessus_core.enums import VULNERABILITY_LEVELS, Severity
 from nessus_core.models import Asset, Finding, Scan
 
 
@@ -43,6 +43,10 @@ SCHEMA = (
 )
 
 
+class RunNotFound(ValueError):
+    """The archive is valid but does not contain the requested run."""
+
+
 @dataclass(frozen=True)
 class StoredRun:
     id: int
@@ -50,7 +54,19 @@ class StoredRun:
     name: str
     source: str
     assets: int
-    findings: int
+    counts: Counter[Severity]
+
+    @property
+    def findings(self) -> int:
+        return self.counts.total()
+
+    @property
+    def vulnerabilities(self) -> int:
+        return sum(self.counts[level] for level in VULNERABILITY_LEVELS)
+
+    @property
+    def filename(self) -> str:
+        return f"scan-{self.id}.html"
 
 
 def _finding_values(run_id: int, asset: Asset):
@@ -131,11 +147,16 @@ class SQLiteScanRepository:
             return run_id
 
     def list_runs(self) -> list[StoredRun]:
+        """Read library metadata and severity counts in one snapshot, without plugin output."""
         with self._connect() as db:
-            return [StoredRun(*row) for row in db.execute("""
+            counts = defaultdict(Counter)
+            for run_id, severity, count in db.execute("""
+                SELECT run_id, severity, count(*) FROM findings GROUP BY run_id, severity
+            """):
+                counts[run_id][Severity(severity)] = count
+            return [StoredRun(*row, counts[row["id"]]) for row in db.execute("""
                 SELECT id, imported_at, name, source,
-                       (SELECT count(*) FROM assets WHERE run_id = r.id),
-                       (SELECT count(*) FROM findings WHERE run_id = r.id)
+                       (SELECT count(*) FROM assets WHERE run_id = r.id)
                 FROM scan_runs AS r ORDER BY id DESC
             """)]
 
@@ -143,7 +164,7 @@ class SQLiteScanRepository:
         with self._connect() as db:
             run = db.execute("SELECT name, source FROM scan_runs WHERE id = ?", (run_id,)).fetchone()
             if run is None:
-                raise ValueError(f"No stored scan with ID {run_id}.")
+                raise RunNotFound(f"No stored scan with ID {run_id}.")
             findings = defaultdict(list)
             for row in db.execute(
                 "SELECT * FROM findings WHERE run_id = ? ORDER BY asset_id, position", (run_id,)

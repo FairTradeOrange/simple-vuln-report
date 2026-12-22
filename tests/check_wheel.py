@@ -15,12 +15,14 @@ from nessus_core.config import Paths
 import nessus_core.models
 from importlib.util import find_spec
 assert find_spec("requests") is None
+assert find_spec("waitress") is None
 import nessus_api_client.nessus_api_endpoints
 import nessus_api_client.nessus_api_port
 import nessus_scan_parser.nessus_scan_parser
 import nessus_scan_report.nessus_report
 import sys
 assert "nessus_storage" not in sys.modules
+assert "nessus_web" not in sys.modules
 assert "sqlite3" not in sys.modules
 
 assert Paths.PROJECT_ROOT == Path.cwd()
@@ -69,6 +71,20 @@ def main() -> None:
             raise AssertionError("Library index is missing its report link")
         if (library / "reports" / "scan-1.html").read_bytes() != output.read_bytes():
             raise AssertionError("Published report differs from the direct export")
+
+        web = scripts / ("nessus-web.exe" if os.name == "nt" else "nessus-web")
+        missing = subprocess.run([web, "--db", archive], cwd=work, capture_output=True, timeout=10)
+        if missing.returncode != 2 or b"--extra web" not in missing.stderr:
+            raise AssertionError("Expected a web installation hint without the optional server")
+        subprocess.run(
+            ["uv", "pip", "install", "--python", python, f"nessus-scan-report[web] @ {wheel.as_uri()}"],
+            cwd=work, check=True,
+        )
+        subprocess.run(
+            [python, "-I", "-c", "import waitress, nessus_web.application, importlib.util; "
+             "assert importlib.util.find_spec('requests') is None"],
+            cwd=work, check=True,
+        )
 
         subprocess.run(
             ["uv", "pip", "install", "--python", python, f"nessus-scan-report[api] @ {wheel.as_uri()}"],

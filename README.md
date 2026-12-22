@@ -116,6 +116,30 @@ Verwende pro Archiv ein eigenes neues oder leeres Zielverzeichnis außerhalb des
 
 **Zugriff** – Jeder mit Zugriff auf das Verzeichnis kann sämtliche enthaltenen Reports einschließlich Plugin-Ausgaben lesen. Filter beschränken nur die Anzeige. Lege die Datenbank außerhalb des Ausgabeverzeichnisses ab und gib nur eine dafür freigegebene Bibliothek weiter.
 
+## Lokale Webansicht
+
+Mit `nessus-web` öffnest du ein vorhandenes SQLite-Archiv direkt im Browser. Das Extra `web` installiert dafür den WSGI-Server Waitress. Die Webansicht verwendet die Templates und Filter der statischen Bibliothek. Nach einem Import genügt ein Neuladen der Übersicht. Ein Export mit `publish` ist optional.
+
+```bash
+# Bei einem neuen Archiv zuerst einen Scan importieren
+uv run --locked nessus-storage --db data/reports.sqlite import input_samples/example_v2.nessus
+
+uv run --locked --extra web nessus-web --db data/reports.sqlite
+```
+
+Öffne [http://127.0.0.1:8090/](http://127.0.0.1:8090/) und beende den Server mit `Strg+C`. Über `--port` kannst du den Port ändern. Bei einer Installation mit pip verwende `python -m pip install ".[web]"`.
+
+| Route für GET und HEAD | Inhalt |
+| --- | --- |
+| `/` | Bibliothek mit Suche, Schweregradfilter und CSV-Export |
+| `/reports/42` | Einzelreport des lokalen Laufs 42 mit Rücklink zur Bibliothek |
+| `/reports/42/download` | Eigenständige Datei `scan-42.html`, bytegleich zum CLI-Export |
+| `/api/reports` | JSON-Objekt mit `reports`, neueste Importe zuerst. Pro Lauf enthält es `id`, `name`, `source`, `imported_at` (UTC), `assets`, `vulnerabilities` und `severity` (Low bis Critical). |
+
+Verwende die lokale ID aus `nessus-storage list`. Direktlinks wie `/reports/42#asset-1-plugin-24260` funktionieren wie im Einzelreport. Die JSON-Übersicht enthält keine Hostlisten oder Plugin-Ausgaben. Auch Scannamen und Dateinamen können vertraulich sein.
+
+**Nur für den lokalen Rechner.** Der Server bindet an `127.0.0.1` und öffnet SQLite ausschließlich lesend. Er hat keine Benutzeranmeldung. Andere Benutzer und Prozesse auf demselben Rechner können die Reports abrufen. Eine Weiterleitung ins Netzwerk oder über einen Reverse Proxy erfordert ein eigenes Zugriffskonzept.
+
 ## Zählregeln und Aussagegrenzen
 
 | Begriff | Definition im Report |
@@ -145,7 +169,9 @@ Die Asset-Zahl beschreibt die Hosts im Export. Sie hängt vom Scanumfang, den Zu
 | `nessus_scan_report/views.py` | Gruppierung und Statistik für die Ansichten. |
 | `nessus_scan_report/nessus_report.py` | CLI, Template-Rendering und atomare Ausgabe. |
 | `report.html.j2` | Gemeinsames HTML-Template für Übersicht, Listen und Detailansichten. |
-| `nessus_storage/library.py`, `library.html.j2` | Statische Bibliothek mit relativen Links zu den Einzelreports. |
+| `nessus_storage/repository.py` | SQLite-Archiv mit schreibgeschützten Abfragen und transaktionalem Import. |
+| `nessus_storage/library.py`, `library.html.j2` | Gemeinsame Bibliotheksansicht und statischer Export. |
+| `nessus_web` | Lokaler WSGI-Einstiegspunkt für die Webansicht und die JSON-Übersicht. |
 | `report.css`, `report.js`, `filters.js`, `table-export.js` | Eingebettetes Layout, Navigation, lokale Filter und CSV-Export. |
 
 **Ein Export als erster Vertrag.** Der Dateiimport erlaubt reproduzierbare Vergleiche mit dem Quell-XML und funktioniert offline. Optionale Datenquellen können später am Dateieingang oder am Modell ansetzen. Der Import verwendet `defusedxml`, die HTML-Ausgabe Jinja2. Für den optionalen API-Client installiert `uv sync --locked --extra api` oder `python -m pip install ".[api]"` zusätzlich `requests`.
@@ -158,7 +184,7 @@ Die Asset-Zahl beschreibt die Hosts im Export. Sie hängt vom Scanumfang, den Zu
 
 ## Entwicklung und Paketprüfung
 
-Die Pakete `nessus_scan_report`, `nessus_core`, `nessus_api_client`, `nessus_scan_parser` und `nessus_storage` werden gemeinsam ausgeliefert. Der HTML-Generator und `NessusXMLParser` verwenden dieselbe XML-Verarbeitung. Der Import von `parse_scan` aus `nessus_scan_report.nessus_report` bleibt möglich.
+Die Module werden gemeinsam ausgeliefert. Die Extras `api` und `web` lassen sich unabhängig voneinander installieren. Der HTML-Generator und `NessusXMLParser` verwenden dieselbe XML-Verarbeitung. Der Import von `parse_scan` aus `nessus_scan_report.nessus_report` bleibt möglich.
 
 **Umstellung des älteren Parsers** – `NessusXMLParser.parse(bytes)` und `parse_report(path)` liefern jetzt wie `nessus_scan_parser.parse_scan(path)` ein `Scan`-Objekt mit `scan.assets` und `asset.findings`. Die früheren Rückgabeformen `ParsedResult` und Dictionary entfallen. Die bisherige Metadatenklasse `Scan` heißt `ScanMetadata`. Bei mehreren Reports wählt `report_number` einen Lauf ab 1 aus. `Severity` verwendet die Nessus-Werte 0 bis 4 und zusätzlich `UNKNOWN` für unklare Angaben.
 
@@ -167,7 +193,7 @@ uv run --locked python -m unittest discover -s tests -v
 uv run --locked python tests/check_wheel.py
 ```
 
-Der zweite Befehl baut mit uv das Quellarchiv und daraus das Wheel. Er installiert das Wheel in einer temporären Umgebung außerhalb des Checkouts, prüft die Importe und erzeugt über den installierten CLI-Befehl einen Beispielreport. Er vergleicht den direkten Report byteweise mit dem Export über das SQLite-Archiv und der Bibliothekskopie und prüft anschließend den Client mit dem Extra `api`.
+Der zweite Befehl baut mit uv das Quellarchiv und daraus das Wheel. Er installiert das Wheel in einer temporären Umgebung außerhalb des Checkouts, prüft die Importe und erzeugt über den installierten CLI-Befehl einen Beispielreport. Er vergleicht den direkten Report byteweise mit dem Export über das SQLite-Archiv und der Bibliothekskopie und prüft anschließend die Extras `web` und `api`.
 
 Für eine editierbare Installation mit pip kannst du im Projektordner `python -m pip install -r requirements.txt` verwenden. Die Abhängigkeiten stehen zentral in `pyproject.toml`.
 
