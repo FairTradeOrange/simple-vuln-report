@@ -19,6 +19,9 @@ remediation planning and asset analysis.
 ## Design requirements
 
 - Preserve the single-file HTML architecture.
+- Keep direct report generation independent of SQLite and network services.
+- Every archived scan must be exportable as a standalone offline HTML file.
+  With the same renderer version, verify byte equality against a direct export.
 - Reports must work completely offline.
 - Do not introduce external CDNs or remote resources.
 - Only one report view should be visible at a time.

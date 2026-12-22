@@ -59,6 +59,33 @@ Ein Klick auf den Lösungstext öffnet die vollständige Maßnahme, etwa unter `
 
 Fehlende oder mit `N/A`, `NA`, `None` oder `Not applicable` markierte Lösungen erscheinen separat unter **Without guidance** → **View findings** (`#remediation-missing`). Der Report ergänzt keine eigenen Anweisungen. Die Kennzahlen beziehen sich auf alle Low–Critical-Befunde im Report, unabhängig vom Tabellenfilter.
 
+## Optionales SQLite-Archiv
+
+`nessus-scan-report` funktioniert weiterhin direkt mit einer Datei und öffnet keine Datenbank. Das zweite Kommando `nessus-storage` verwendet das Python-Standardmodul `sqlite3`. Der gesamte Ablauf funktioniert lokal ohne Webserver oder API-Zugang.
+
+Beispiel mit einem neuen Archiv im Projektordner
+
+```bash
+uv run --locked nessus-storage --db data/reports.sqlite import input_samples/example_v2.nessus
+uv run --locked nessus-storage --db data/reports.sqlite list
+uv run --locked nessus-storage --db data/reports.sqlite export 1 -o archived.html
+```
+
+Der Import legt Verzeichnis und Archiv bei Bedarf an. Jeder Import erhält eine neue lokale ID, auch bei wiederholtem Import derselben Datei. Verwende beim Export die im ersten Schritt ausgegebene ID. Für Dateien mit mehreren Reports wählt `import datei.nessus --report 2` den zweiten Report aus. `list` zeigt die Importzeit in UTC und die Anzahl aller Befundinstanzen einschließlich Info. Die Risikozahlen im HTML zählen weiterhin Low bis Critical.
+
+Das Archiv speichert das vom Parser erzeugte Datenmodell in `scan_runs`, `assets` und `findings`. Die Asset-ID gilt innerhalb eines Scanlaufs. Auch doppelte Befunde und die ursprüngliche Reihenfolge bleiben erhalten. Die Quelldatei wird nach dem Import für den HTML-Export nicht mehr benötigt. Bewahre sie separat auf, wenn du später weitere XML-Felder auswerten willst.
+
+Der Export verwendet dieselbe Report Engine wie der direkte Aufruf. Mit derselben Programmversion kannst du den Inhalt unter Linux oder macOS vergleichen:
+
+```bash
+uv run --locked nessus-scan-report input_samples/example_v2.nessus -o direct.html
+cmp direct.html archived.html
+```
+
+Bei identischen Dateien beendet sich `cmp` ohne Ausgabe. Mit einer neuen Programmversion ändern sich gegebenenfalls Auswertung und Layout.
+
+**Datenschutz** – Die SQLite-Datei enthält vertrauliche Scandaten einschließlich Plugin-Ausgaben im Klartext. Speichere sie mit eingeschränkten Zugriffsrechten außerhalb öffentlich erreichbarer Verzeichnisse. Teile nur ausdrücklich freigegebene HTML-Exporte. Dieses erste Archiv unterstützt Import, Auflisten und Export. Es gibt keine automatische Hostzuordnung zwischen Läufen, keine Schreibfunktion im HTML und noch keine Migration zwischen Datenbankversionen.
+
 ## Zählregeln und Aussagegrenzen
 
 | Begriff | Definition im Report |
@@ -100,7 +127,7 @@ Die Asset-Zahl beschreibt die Hosts im Export. Sie hängt vom Scanumfang, den Zu
 
 ## Entwicklung und Paketprüfung
 
-Die Pakete `nessus_scan_report`, `nessus_core`, `nessus_api_client` und `nessus_scan_parser` werden gemeinsam ausgeliefert. Der HTML-Generator und `NessusXMLParser` verwenden dieselbe XML-Verarbeitung. Der Import von `parse_scan` aus `nessus_scan_report.nessus_report` bleibt möglich.
+Die Pakete `nessus_scan_report`, `nessus_core`, `nessus_api_client`, `nessus_scan_parser` und `nessus_storage` werden gemeinsam ausgeliefert. Der HTML-Generator und `NessusXMLParser` verwenden dieselbe XML-Verarbeitung. Der Import von `parse_scan` aus `nessus_scan_report.nessus_report` bleibt möglich.
 
 **Umstellung des älteren Parsers** – `NessusXMLParser.parse(bytes)` und `parse_report(path)` liefern jetzt wie `nessus_scan_parser.parse_scan(path)` ein `Scan`-Objekt mit `scan.assets` und `asset.findings`. Die früheren Rückgabeformen `ParsedResult` und Dictionary entfallen. Die bisherige Metadatenklasse `Scan` heißt `ScanMetadata`. Bei mehreren Reports wählt `report_number` einen Lauf ab 1 aus. `Severity` verwendet die Nessus-Werte 0 bis 4 und zusätzlich `UNKNOWN` für unklare Angaben.
 
@@ -109,7 +136,7 @@ uv run --locked python -m unittest discover -s tests -v
 uv run --locked python tests/check_wheel.py
 ```
 
-Der zweite Befehl baut mit uv das Quellarchiv und daraus das Wheel. Er installiert das Wheel in einer temporären Umgebung außerhalb des Checkouts, prüft die Importe und erzeugt über den installierten CLI-Befehl einen Beispielreport. Anschließend prüft er den Client mit dem Extra `api`.
+Der zweite Befehl baut mit uv das Quellarchiv und daraus das Wheel. Er installiert das Wheel in einer temporären Umgebung außerhalb des Checkouts, prüft die Importe und erzeugt über den installierten CLI-Befehl einen Beispielreport. Er vergleicht den direkten Report byteweise mit dem Export über das SQLite-Archiv und prüft anschließend den Client mit dem Extra `api`.
 
 Für eine editierbare Installation mit pip kannst du im Projektordner `python -m pip install -r requirements.txt` verwenden. Die Abhängigkeiten stehen zentral in `pyproject.toml`.
 

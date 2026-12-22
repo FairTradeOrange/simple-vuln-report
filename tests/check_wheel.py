@@ -19,6 +19,9 @@ import nessus_api_client.nessus_api_endpoints
 import nessus_api_client.nessus_api_port
 import nessus_scan_parser.nessus_scan_parser
 import nessus_scan_report.nessus_report
+import sys
+assert "nessus_storage" not in sys.modules
+assert "sqlite3" not in sys.modules
 
 assert Paths.PROJECT_ROOT == Path.cwd()
 assert (Paths.TEMPLATES_DIR / 'report.html.j2').is_file()
@@ -45,6 +48,21 @@ def main() -> None:
         for marker in ('id="asset-1-plugin-24260"', '<style>', '<script>', 'function visibleCSV(', '</html>'):
             if marker not in html:
                 raise AssertionError(f"Missing report content: {marker}")
+
+        storage = scripts / ("nessus-storage.exe" if os.name == "nt" else "nessus-storage")
+        archive = work / "archive.sqlite"
+        command = [storage, "--db", archive]
+        stored = work / "stored.html"
+        subprocess.run([*command, "import", source], cwd=work, check=True)
+        subprocess.run([*command, "list"], cwd=work, check=True)
+        overwrite = subprocess.run(
+            [*command, "export", "1", "-o", archive], cwd=work, capture_output=True
+        )
+        if overwrite.returncode == 0 or b"must be different files" not in overwrite.stderr:
+            raise AssertionError("Expected the CLI to reject overwriting its own archive")
+        subprocess.run([*command, "export", "1", "-o", stored], cwd=work, check=True)
+        if stored.read_bytes() != output.read_bytes():
+            raise AssertionError("HTML changed during SQLite round trip")
 
         subprocess.run(
             ["uv", "pip", "install", "--python", python, f"nessus-scan-report[api] @ {wheel.as_uri()}"],

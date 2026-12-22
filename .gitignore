@@ -23,6 +23,9 @@ data/
 *.db
 *.sqlite
 *.sqlite3
+*.sqlite-*
+*.sqlite3-*
+*.db-*
 
 # Approved sample files
 !input/example.nessus
