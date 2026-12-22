@@ -1,0 +1,11 @@
+[env]
+DEVELOPMENT_ENV = "InfoSec"
+
+[settings]
+experimental = true  
+
+[secrets.fnox]
+
+[tasks.test]
+description = "Test Task"
+run = 'echo "Development Enironment: $PENTEST_ENV"'

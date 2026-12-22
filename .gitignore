@@ -3,6 +3,10 @@
 .env.*
 !.env.example
 quickcommand.txt
+.vscode/settings.json
+fnox.local.toml
+.fnox.local.toml
+
 
 # Python
 .venv/
@@ -26,4 +30,4 @@ data/
 !output/example.html
 !output/example_v2.html
 !input_samples
-.vscode/settings.json
+
