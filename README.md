@@ -7,6 +7,15 @@ Der Generator erstellt aus einem Nessus-Export einen statischen HTML-Report. Er 
 - **Vulnerability overview** gruppiert nach Nessus-Plugin-ID und unterstützt die Suche nach CVE, Plugin-ID, Name oder Familie. Die Pluginansicht zeigt betroffene Hosts, Endpunkte, Schweregrade und gegebenenfalls Handlungsempfehlungen aus dem Export.
 - **Remediation Overview** bündelt die im Export genannten Maßnahmen und verlinkt auf die zugehörigen Befunde.
 
+| Ziel | Einstieg |
+| --- | --- |
+| Einzelreport aus einer Datei erzeugen | [Start](#start) |
+| Scans speichern und erneut exportieren | [SQLite-Archiv](#optionales-sqlite-archiv) |
+| Einen Ordner mit allen Reports erzeugen | [Statische Bibliothek](#statische-report-bibliothek) |
+| Das Archiv im Browser öffnen | [Lokale Webansicht](#lokale-webansicht) |
+| API-Antworten mit Beispieldaten untersuchen | [Manueller API-Test](examples/README.md) |
+| Entscheidungen und offene Fragen nachlesen | [Architekturentscheidungen](docs/decisions.md) |
+
 ## Start
 
 Das Projekt benötigt Python 3.14 oder neuer. Mit [uv](https://docs.astral.sh/uv/) kannst du im Projektordner die festgelegten Paketversionen installieren und einen Beispielreport erzeugen.
@@ -204,12 +213,7 @@ uv run --locked --with playwright playwright install chromium
 uv run --locked --with playwright python tests/check_table_export.py -v
 ```
 
-## Entwicklungsschritte
-
-1. **Report fachlich abgleichen.** Einen typischen Subnetz- oder Institutsscan exportieren und die Anzahl Hosts, Instanzen und Plugin-Gruppen mit Nessus abgleichen. Insbesondere gemischte Schweregrade, credentialed scans und die gewünschten Filter prüfen. Den Umfang des HTML-Reports und die Ladezeit festhalten.
-2. **API-Abruf ergänzen, sobald der Report passt.** Ein kleiner Downloader kann einen abgeschlossenen Lauf auswählen, den Export anfordern, auf dessen Fertigstellung warten und die XML-Datei an denselben Generator übergeben. Im mitgelieferten API-Archiv finden sich dafür `export`, `export/{file_id}/status`, `export/{file_id}/download` und Hinweise zur Historie. Zugangsdaten, TLS und die Auswahl der konkreten History-ID werden gegen die eigene Nessus-Instanz separat verifiziert.
-3. **Nmap als zweite Beobachtungsquelle integrieren.** Bereits erzeugte XML-Dateien können Endpoint-Beobachtungen mit Quelle, Netzkontext und Zeitpunkt beisteuern. Funde bleiben den jeweiligen Quellen zugeordnet. Die Zuordnung zu Assets wird mit realen Beispielen für DHCP, Mehrfachadressen und überlappende Adressräume geprüft.
-4. **Historie bei Bedarf ergänzen.** Wenn Scanvergleiche oder quartalsweises Tracking gebraucht werden, zuerst die Asset-Zuordnung und Regeln für vergleichbare Scanabdeckung festlegen. Danach lässt sich das normalisierte Modell in SQLite speichern und für Berichte nach Institut oder Subnetz auswerten.
+Für die Tests mit simulierten API-Antworten zusätzlich `uv run --locked --all-extras python -m unittest discover -s tests -v` ausführen. Die Tests benötigen weder Zugangsdaten noch eine Nessus-Instanz.
 
 ## Formatquellen
 

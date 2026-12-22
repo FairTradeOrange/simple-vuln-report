@@ -8,6 +8,9 @@ interactive HTML reports for vulnerability management.
 The primary goal is to support vulnerability assessment,
 remediation planning and asset analysis.
 
+See [docs/decisions.md](docs/decisions.md) for the module boundaries,
+design decisions and open questions. Usage examples are in README.md.
+
 ## Architecture
 
 - Python handles XML parsing and data aggregation.
@@ -20,6 +23,8 @@ remediation planning and asset analysis.
 
 - Preserve the single-file HTML architecture.
 - Keep direct report generation independent of SQLite and network services.
+- Keep the optional local web interface read-only and bound to loopback.
+- Reuse the report templates for web views and standalone downloads.
 - Every archived scan must be exportable as a standalone offline HTML file.
   With the same renderer version, verify byte equality against a direct export.
 - Reports must work completely offline.
@@ -52,6 +57,10 @@ remediation planning and asset analysis.
 Run the test suite:
 
     .venv/bin/python -m unittest discover -s tests -v
+
+Include the optional API transport tests with:
+
+    uv run --locked --all-extras python -m unittest discover -s tests -v
 
 Generate a sample report:
 
