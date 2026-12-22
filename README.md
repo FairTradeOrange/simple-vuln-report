@@ -62,7 +62,7 @@ Die Asset-Zahl beschreibt die Hosts im Export. Sie hängt vom Scanumfang, den Zu
 | `report.html.j2` | Gemeinsames HTML-Template für Übersicht, Listen und Detailansichten. |
 | `report.css`, `report.js` | Layout, Navigation und lokale Filter. Der Generator bettet beide in die Ausgabe ein. |
 
-**Ein Export als erster Vertrag.** Der Dateiimport erlaubt reproduzierbare Vergleiche mit dem Quell-XML und funktioniert offline. Optionale Datenquellen können später am Dateieingang oder am Modell ansetzen. Der Import verwendet `defusedxml`, die HTML-Ausgabe Jinja2. Der mitgelieferte API-Client verwendet `requests`.
+**Ein Export als erster Vertrag.** Der Dateiimport erlaubt reproduzierbare Vergleiche mit dem Quell-XML und funktioniert offline. Optionale Datenquellen können später am Dateieingang oder am Modell ansetzen. Der Import verwendet `defusedxml`, die HTML-Ausgabe Jinja2. Für den optionalen API-Client installiert `uv sync --locked --extra api` oder `python -m pip install ".[api]"` zusätzlich `requests`.
 
 **Scanlokale Asset-Identität.** IP und Hostname sind Anzeige- und Suchfelder. Auch gleichlautende Hostnamen oder IPs werden zunächst als separate Beobachtungen behandelt. Eine spätere Zuordnung über mehrere Netze und Zeitpunkte braucht einen expliziten Netzkontext und eine überprüfbare Regel.
 
@@ -79,7 +79,7 @@ uv run --locked python -m unittest discover -s tests -v
 uv run --locked python tests/check_wheel.py
 ```
 
-Der zweite Befehl baut mit uv das Quellarchiv und daraus das Wheel. Er installiert das Wheel in einer temporären Umgebung außerhalb des Checkouts, prüft die Importe und erzeugt über den installierten CLI-Befehl einen Beispielreport.
+Der zweite Befehl baut mit uv das Quellarchiv und daraus das Wheel. Er installiert das Wheel in einer temporären Umgebung außerhalb des Checkouts, prüft die Importe und erzeugt über den installierten CLI-Befehl einen Beispielreport. Anschließend prüft er den Client mit dem Extra `api`.
 
 Für eine editierbare Installation mit pip kannst du im Projektordner `python -m pip install -r requirements.txt` verwenden. Die Abhängigkeiten stehen zentral in `pyproject.toml`.
 

@@ -13,7 +13,8 @@ CHECK_IMPORTS = """
 from pathlib import Path
 from nessus_core.config import Paths
 import nessus_core.models
-import nessus_api_client.nessus_api_client
+from importlib.util import find_spec
+assert find_spec("requests") is None
 import nessus_api_client.nessus_api_endpoints
 import nessus_api_client.nessus_api_port
 import nessus_scan_parser.nessus_scan_parser
@@ -44,6 +45,17 @@ def main() -> None:
         for marker in ('id="asset-1-plugin-24260"', '<style>', '<script>', '</html>'):
             if marker not in html:
                 raise AssertionError(f"Missing report content: {marker}")
+
+        subprocess.run(
+            ["uv", "pip", "install", "--python", python, f"nessus-scan-report[api] @ {wheel.as_uri()}"],
+            cwd=work,
+            check=True,
+        )
+        subprocess.run(
+            [python, "-I", "-c", "from nessus_api_client.nessus_api_client import NessusClient"],
+            cwd=work,
+            check=True,
+        )
 
 
 if __name__ == "__main__":
