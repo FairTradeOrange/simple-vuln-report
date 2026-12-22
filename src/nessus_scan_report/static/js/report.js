@@ -1,7 +1,9 @@
 const navigation = document.querySelectorAll("[data-nav]");
 
 function updateNav() {
-  const section = document.getElementById(location.hash.slice(1))?.dataset.pane || "overview";
+  const pane = document.getElementById(location.hash.slice(1))?.closest(".pane") || document.getElementById("overview");
+  const section = pane.dataset.pane;
+  setupTableExports(pane);
   for (const link of navigation) {
     if (link.hash === "#" + section) {
       link.setAttribute("aria-current", "page");
@@ -39,6 +41,9 @@ for (const list of document.querySelectorAll("[data-list]")) {
       shown += Number(match);
     }
     empty.hidden = shown > 0;
+    for (const controls of list.querySelectorAll(".csv-controls")) {
+      updateExportControls(controls, shown > 0);
+    }
     result.value = shown + " of " + rows.length + " shown";
   }
 

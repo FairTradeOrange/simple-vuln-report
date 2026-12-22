@@ -27,6 +27,14 @@ Wenn `-o` fehlt, wird die Ausgabe neben der Eingabedatei mit der Endung `.html` 
 
 Öffne den Report direkt im Browser. HTML, CSS und JavaScript befinden sich in einer Datei. In aktuellen Browsern ist jeweils nur die gewählte Ansicht sichtbar, auch bei deaktiviertem JavaScript. Die Suchfelder benötigen JavaScript. Die Oberfläche verwendet englische Bezeichnungen, passend zu den Severity-Angaben aus Nessus.
 
+### Tabellen als CSV exportieren
+
+**Copy CSV** kopiert die Spaltenüberschriften und alle aktuell eingeblendeten Datenzeilen in ihrer Tabellenreihenfolge. **Download CSV** speichert dieselben Daten als UTF-8-Datei mit BOM. Unter **Delimiter** kannst du für jede Tabelle zwischen Semikolon (Standard) und Komma wählen. Der Export funktioniert offline mit aktiviertem JavaScript. Blockiert der Browser den Zugriff auf die Zwischenablage, öffnet sich ein Feld mit dem markierten CSV-Text zum manuellen Kopieren.
+
+Die Auswahl berücksichtigt Suchbegriff und Filter. Bei null Treffern sind die Schaltflächen deaktiviert. Gekürzte Lösungstexte werden vollständig exportiert. Übereinander angezeigte Angaben einer Zelle wie CVSS und VPR stehen mit ` | ` getrennt im selben Feld. Navigationsspalten, Linkziele und Inhalte anderer Ansichten bleiben außen vor.
+
+Werte, die Tabellenprogramme als Formeln interpretieren könnten, erhalten ein führendes Apostroph. CSV-Dateien und die Zwischenablage können vertrauliche Scandaten enthalten. Prüfe vor dem Weitergeben die Auswahl und verwende beim Import das gewählte Trennzeichen.
+
 ### Plugin-Ausgabe für einen Host
 
 Öffne in der Pluginansicht oder in der Befundliste eines Hosts den Link **Details**. Die Ansicht zeigt nur die Treffer dieses Plugins auf diesem Host. Jeder Treffer hat einen eigenen Abschnitt mit Endpunkt, Schweregrad und Plugin-Ausgabe, auch wenn ein Plugin mehrfach auf demselben Port vorkommt.
@@ -96,6 +104,13 @@ uv run --locked python tests/check_wheel.py
 Der zweite Befehl baut mit uv das Quellarchiv und daraus das Wheel. Er installiert das Wheel in einer temporären Umgebung außerhalb des Checkouts, prüft die Importe und erzeugt über den installierten CLI-Befehl einen Beispielreport. Anschließend prüft er den Client mit dem Extra `api`.
 
 Für eine editierbare Installation mit pip kannst du im Projektordner `python -m pip install -r requirements.txt` verwenden. Die Abhängigkeiten stehen zentral in `pyproject.toml`.
+
+Der optionale Browsertest für den Tabellenexport verwendet synthetische Daten und Chromium. Wenn Chromium bereits als `chromium` im Suchpfad liegt, entfällt der erste Befehl.
+
+```bash
+uv run --locked --with playwright playwright install chromium
+uv run --locked --with playwright python tests/check_table_export.py -v
+```
 
 ## Entwicklungsschritte
 

@@ -345,6 +345,45 @@ h2 { font-size: 18px; line-height: 1.3; letter-spacing: -.015em; }
 .back-link { margin-bottom: 13px; }
 .text-link:hover, .back-link:hover, .table-link:hover { text-decoration: underline; }
 
+.csv-controls {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 20px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.filters + .csv-controls { border-top: 1px solid var(--line); }
+.csv-controls label { display: inline-flex; gap: 8px; align-items: center; font-weight: 600; }
+.csv-controls select, .csv-controls .button {
+  background: var(--paper);
+  border: 1px solid #d4d9e7;
+  border-radius: 7px;
+  padding: 6px 10px;
+  min-height: 34px;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--ink);
+  cursor: pointer;
+}
+.csv-controls .button svg { color: var(--accent); }
+.csv-controls .button:hover { background: #f6f5fb; }
+.csv-controls .button:disabled { opacity: .5; cursor: default; }
+.csv-status { margin-right: auto; color: var(--accent); font-weight: 600; }
+.csv-status:empty { display: none; }
+#csv-dialog {
+  width: min(94vw, 600px);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 20px;
+  color: var(--ink);
+  background: var(--paper);
+}
+#csv-dialog::backdrop { background: #181b2b88; }
+#csv-dialog p { margin: 8px 0; color: var(--muted); font-size: 14px; }
+#csv-dialog textarea { width: 100%; margin-bottom: 12px; resize: vertical; }
 .table-wrap { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; text-align: left; font-size: 13px; }
 
@@ -481,10 +520,13 @@ tbody tr:hover { background: #faf9ff; }
   .metric strong { font-size: 28px; }
   .overview-grid { gap: 12px; margin-bottom: 12px; }
   .filters output { margin-left: 0; }
+  .csv-controls { justify-content: flex-start; padding-inline: 14px; }
+  .csv-controls label, .csv-status { width: 100%; }
+  .csv-controls .button { flex: auto; min-height: 40px; }
 }
 
 @media print {
-  .sidebar, .button, .filters { display: none; }
+  .sidebar, .button, .filters, .csv-controls, #csv-dialog { display: none; }
   .main { width: 100%; margin: 0; padding: 0; }
   body { background: white; }
   .card, .metric { box-shadow: none; }

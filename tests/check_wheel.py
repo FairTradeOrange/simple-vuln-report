@@ -42,7 +42,7 @@ def main() -> None:
         output = work / "report.html"
         subprocess.run([cli, source, "-o", output], cwd=work, check=True)
         html = output.read_text(encoding="utf-8")
-        for marker in ('id="asset-1-plugin-24260"', '<style>', '<script>', '</html>'):
+        for marker in ('id="asset-1-plugin-24260"', '<style>', '<script>', 'function visibleCSV(', '</html>'):
             if marker not in html:
                 raise AssertionError(f"Missing report content: {marker}")
 
