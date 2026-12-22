@@ -6,7 +6,7 @@ quickcommand.txt
 .vscode/settings.json
 fnox.local.toml
 .fnox.local.toml
-
+identity.age
 
 # Python
 .venv/
@@ -16,6 +16,8 @@ __pycache__/
 
 # Sensitive scan data
 *.nessus
+/*.html
+/input_samples/*.html
 reports/
 input/
 output/
@@ -29,9 +31,6 @@ data/
 *.db-*
 
 # Approved sample files
-!input/example.nessus
-!input/example_v2.nessus
-!output/example.html
-!output/example_v2.html
-!input_samples
+!/input_samples/example_nessus_report.nessus
+!/input_samples/example_v2.nessus
 

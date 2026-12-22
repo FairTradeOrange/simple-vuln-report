@@ -9,27 +9,30 @@ from nessus_core.errors import RemoteAPIError
 from nessus_core.models import ScanFolder, ScanHistory, ScanSummary
 
 
+class _NessusSession(Session):
+    """Bound requests and keep the API header on the configured endpoint."""
+
+    def __init__(self, timeout: float):
+        super().__init__()
+        self.timeout = timeout
+
+    def request(self, method, url, **kwargs):
+        kwargs.setdefault("timeout", self.timeout)
+        kwargs["allow_redirects"] = False
+        return super().request(method, url, **kwargs)
+
+
 def build_session(ca_bundle: str | None = None, timeout: float = 30.0) -> Session:
-    s = Session()
+    session = _NessusSession(timeout)
     retry = Retry(
         total=5, backoff_factor=0.3,
         status_forcelist=(429, 500, 502, 503, 504),
-        allowed_methods=frozenset(["GET","POST"])
+        allowed_methods=frozenset(["GET"]),
     )
-    s.mount("https://", HTTPAdapter(max_retries=retry))
-    s.verify = ca_bundle if ca_bundle else True
-    s.headers.update({"Content-Type":"application/json"})
-    # Optional Default-Timeout via wrapper:
-    # s.request = _with_default_timeout(s.request, timeout)
-    return s
-
-def _with_default_timeout(request_func, timeout):
-    def wrapper(method, url, **kwargs):
-        if "timeout" not in kwargs:
-            kwargs["timeout"] = timeout
-        return request_func(method, url, **kwargs)
-    return wrapper
-
+    session.mount("https://", HTTPAdapter(max_retries=retry))
+    session.verify = ca_bundle or True
+    session.headers.update({"Content-Type": "application/json"})
+    return session
 
 
 class NessusClient:
@@ -47,11 +50,9 @@ class NessusClient:
     :type session: Session
     """
 
-    #def __init__(self, base_url: str, http: HttpClient): # neuer Client Test
     def __init__(self, base_url: str, access_key: str, secret_key: str, session: Session):
         self.base_url = base_url.rstrip("/")
-        self.session  = session
-        #self.http = http # neuer Client Test
+        self.session = session
         self.session.headers.update({
             "X-ApiKeys": f"accessKey={access_key}; secretKey={secret_key}"
         })
@@ -85,20 +86,8 @@ class NessusClient:
         ]
 
     def list_history(self, scan_id: int) -> list[ScanHistory]:
-        r = self.session.get(f"{self.base_url}/scans/{scan_id}/history")
-        if r.status_code != 200:
-            raise RemoteAPIError(status=r.status_code, url=f"{self.base_url}/scans/{scan_id}/history", body=r.text)
-        history = r.json().get("history", [])
-        return [
-            ScanHistory(
-                history_id=h["id"],
-                status=h.get("status"),
-                creation_date=h.get("creation_date"),
-                uuid=h.get("uuid"),
-                last_modified=h.get("last_modification_date"),
-            )
-            for h in history
-        ]
+        """Compatibility alias for list_scan_history."""
+        return self.list_scan_history(scan_id)
 
     def scan_details(self, scan_id: int, history_id: Optional[int] = None, limit: Optional[int] = None) -> dict:
         """
@@ -244,19 +233,6 @@ class NessusClient:
             raise RemoteAPIError(status=r.status_code, url=url, body=r.text)
         return r.content
 
-    #def list_scan_history(self, scan_id: int) -> List[int]:
-    #    """
-    #    Retrieve the history entries for a specific scan.
-
-#        :param scan_id: ID of the scan.
- #       :return: List of history IDs.
-  #      """
-   #     r = self.session.get(f"{self.base_url}/scans/{scan_id}/history")
-    ##    if r.status_code != 200:
-    #        raise RemoteAPIError(f"GET /scans/{scan_id}/history -> {r.status_code}")
-    #    history = r.json().get("history", [])
-    #    return [h.get("id") or h.get("history_id") for h in history]
-
     def list_scan_history(self, scan_id: int) -> list[ScanHistory]:
         url = f"{self.base_url}/scans/{scan_id}/history"
         r = self.session.get(url)
@@ -265,7 +241,7 @@ class NessusClient:
         history = r.json().get("history", [])
         return [
             ScanHistory(
-                history_id=h.get("history_id") or h.get("id"),
+                history_id=h["history_id"] if h.get("history_id") is not None else h["id"],
                 uuid=h.get("uuid"),
                 status=h.get("status"),
                 creation_date=h.get("creation_date"),

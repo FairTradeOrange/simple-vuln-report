@@ -25,16 +25,23 @@ _environment = Environment(
 )
 
 
-def write_html(template_name: str, output: Path, **context) -> None:
-    """Render a packaged template and replace the destination only on success."""
-    template = _environment.get_template(template_name)
+def render_html(template_name: str, **context) -> str:
+    return _environment.get_template(template_name).render(**context)
+
+
+def render_report(scan: Scan, *, web_id: int | None = None) -> str:
+    return render_html("templates/report.html.j2", web_id=web_id, **report_view(scan))
+
+
+def write_html(html: str, output: Path) -> None:
+    """Replace the destination only after writing the complete page."""
     temporary_path = None
     try:
         with NamedTemporaryFile(
             mode="w", encoding="utf-8", newline="\n", dir=output.parent, delete=False
         ) as stream:
             temporary_path = Path(stream.name)
-            stream.write(template.render(**context))
+            stream.write(html)
         temporary_path.replace(output)
     finally:
         if temporary_path is not None:
@@ -42,7 +49,7 @@ def write_html(template_name: str, output: Path, **context) -> None:
 
 
 def write_report(scan: Scan, output: Path) -> None:
-    write_html("templates/report.html.j2", output, **report_view(scan))
+    write_html(render_report(scan), output)
 
 
 def main() -> int:

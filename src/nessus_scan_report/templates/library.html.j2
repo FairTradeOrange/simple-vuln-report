@@ -17,7 +17,7 @@
       <div class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
         <span>Nessus<span class="brand-sub">Scan Report</span></span>
       </div>
-      <span class="library-status"><i class="offline-dot"></i> Offline library</span>
+      <span class="library-status"><i class="offline-dot"></i> {{ 'Local archive · Read only' if web else 'Offline library' }}</span>
     </div>
   </header>
   <main class="library-width" id="library" data-list>
@@ -26,10 +26,10 @@
         <h1>Report Library</h1>
         <p>Newest imports first. Vulnerability counts include Low through Critical.</p>
       </div>
-      <span class="count">{{ rows|length }} report{{ 's' if rows|length != 1 }}</span>
+      <span class="count">{{ runs|length }} report{{ 's' if runs|length != 1 }}</span>
     </header>
     <div class="card">
-      {% if rows %}
+      {% if runs %}
       <form class="filters" data-filter hidden>
         <label>Search reports<input type="search" placeholder="Scan, filename, ID or date" data-search></label>
         <label>Contains severity<select data-select>
@@ -49,23 +49,23 @@
             <th scope="col" data-csv-skip>Report</th>
           </tr></thead>
           <tbody>
-            {% for row in rows %}
-            {% set run = row.run %}
-            <tr data-row data-levels="{% for level in levels if row.counts[level] %}{{ level.value }} {% else %}none{% endfor %}">
+            {% for run in runs %}
+            {% set url = '/reports/' ~ run.id if web else 'reports/' ~ run.filename %}
+            <tr data-row data-levels="{% for level in levels if run.counts[level] %}{{ level.value }} {% else %}none{% endfor %}">
               <th scope="row">
-                <a class="table-link" href="reports/{{ row.filename }}">{{ run.name }}</a>
+                <a class="table-link" href="{{ url }}">{{ run.name }}</a>
                 <small class="row-meta">#{{ run.id }} · {{ run.source }}</small>
               </th>
               <td data-label="Imported (UTC)">{{ run.imported_at }}</td>
               <td data-label="Assets" class="numeric">{{ run.assets }}</td>
-              <td data-label="Vulnerabilities" class="numeric"><strong>{{ row.total }}</strong></td>
+              <td data-label="Vulnerabilities" class="numeric"><strong>{{ run.vulnerabilities }}</strong></td>
               {% for level in levels %}
               <td data-label="{{ labels[level] }}" class="numeric">
-                {% if row.counts[level] %}<span class="pill severity-{{ level.name|lower }}">{{ row.counts[level] }}</span>
+                {% if run.counts[level] %}<span class="pill severity-{{ level.name|lower }}">{{ run.counts[level] }}</span>
                 {% else %}<span class="muted">0</span>{% endif %}
               </td>
               {% endfor %}
-              <td><a class="text-link" href="reports/{{ row.filename }}" download
+              <td><a class="text-link" href="{{ url }}{{ '/download' if web }}" download
                      aria-label="Download report {{ run.id }} as HTML">Download</a></td>
             </tr>
             {% endfor %}
