@@ -24,6 +24,8 @@ Mit `details 999` lässt sich ein HTTP-Fehler simulieren. Ein leeres Array hat L
 
 ## Lokaler Live-Test mit fnox
 
+Die Zertifikatsprüfung ist aktiv. Nutzt dein Server eine interne CA, muss der Client deren Zertifikat kennen. Verwende dafür ein vertrauenswürdiges CA-Bundle im PEM-Format. Trage die endgültige HTTPS-Adresse ein, da der Client Weiterleitungen ablehnt.
+
 Prüfe die Vertrauenswürdigkeit der lokalen Konfiguration und die Zieladresse. Verwende einen Zugang mit Leserechten für Testscans. Das Skript liest `NESSUS_API_URL`, `NESSUS_API_KEY` und `NESSUS_API_SECRET` direkt aus der Prozessumgebung. Die URL ist die HTTPS-Basisadresse ohne `/scans`. Für eine interne CA kannst du `NESSUS_CA_BUNDLE` auf die lokale PEM-Datei setzen. Der lokale age-Schlüssel zum Entschlüsseln der fnox-Konfiguration bleibt außerhalb des Repositorys.
 
 ```bash
@@ -33,3 +35,5 @@ fnox exec -- .venv/bin/python examples/inspect_api.py --live details 42 --histor
 ```
 
 Ersetze 42 und 101 durch die ermittelten IDs. Jeder Befehl sendet genau einen GET ohne automatische Weiterleitungen oder Wiederholungen. Bei Live-Aufrufen erscheinen nur eine Zusammenfassung und der relative Request-Pfad. Auch IDs, Status und Zeitangaben können vertraulich sein. Halte die Ausgabe lokal. Bei einem Fehler prüfe HTTP-Status, Berechtigungen und CA-Konfiguration, ohne Header, Umgebungsvariablen oder die vollständige Antwort zu protokollieren.
+
+Für eigenen Code liefert `build_session()` aus `nessus_api_client.nessus_api_client` eine Session mit einem Standard-Timeout von 30 Sekunden, ohne automatische Weiterleitungen. Bei temporären HTTP-Fehlern wiederholt sie GET-Anfragen. Ein POST zum Erzeugen eines Exports wird bei einer solchen HTTP-Antwort nicht automatisch erneut gesendet. Beide Client-Methoden `list_history()` und `list_scan_history()` lesen dieselben Felder.

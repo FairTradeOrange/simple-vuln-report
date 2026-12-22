@@ -43,9 +43,8 @@ class ReadSession(Session):
     def request(self, method, url, **kwargs):
         if method != "GET":
             raise ValueError("Only GET is allowed")
-        kwargs.update(timeout=(5, 30), allow_redirects=False)
-        # FOR TESTING ONLY: ignore TLS verification. Use NESSUS_CA_BUNDLE to override.
-        response = super().request(method, url, verify=False, **kwargs)
+        kwargs.update(timeout=(5, 30), allow_redirects=False, verify=self.verify)
+        response = super().request(method, url, **kwargs)
         path = response.request.path_url.removeprefix(self.base_path)
         print("GET", path, "→", response.status_code)
         return response
