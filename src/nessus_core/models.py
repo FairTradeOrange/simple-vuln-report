@@ -113,6 +113,7 @@ class Finding:
     cvss: tuple[str, float] | None
     vpr: float | None
     description: str = ""
+    asset_inventory: bool = False
 
 
 @dataclass(frozen=True)
@@ -129,6 +130,7 @@ class Asset:
     started: str
     finished: str
     findings: tuple[Finding, ...]
+    cpe: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)

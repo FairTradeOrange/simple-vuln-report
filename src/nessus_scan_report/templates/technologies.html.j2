@@ -1,0 +1,107 @@
+<section class="pane" id="technologies" data-pane="technologies" data-list aria-labelledby="technologies-title">
+  <header class="page-header">
+    <div><h1 id="technologies-title" tabindex="-1">Technology Overview</h1>
+      <p>Products and possible matches in the export. Open a technology to review its sources.</p>
+    </div>
+    <span class="count">{{ technologies|length }} technologies</span>
+  </header>
+  <div class="card">
+    {% if technologies %}
+    <form class="filters" data-filter hidden>
+      <label>Search technologies<input type="search" placeholder="Product, vendor, version or asset" data-search></label>
+      <label>Category<select data-select>
+        <option value="">All categories</option>
+        {% for category in tech_categories %}<option value="category-{{ category|replace(' ', '-') }}">{{ category }}</option>{% endfor %}
+      </select></label>
+      <label>Source<select data-select>
+        <option value="">All sources</option>
+        {% for source in tech_sources %}<option value="source-{{ source|replace(' ', '-') }}">{{ source }}</option>{% endfor %}
+      </select></label>
+      <button type="reset" class="button secondary">Reset</button>
+      <output data-result aria-live="polite"></output>
+    </form>
+    {% endif %}
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th scope="col">Technology</th><th scope="col">Category</th><th scope="col">Vendor</th>
+          <th scope="col">Versions</th><th scope="col" class="numeric">Assets</th>
+          <th scope="col">Assets affected</th><th scope="col">Endpoints</th>
+        </tr></thead>
+        <tbody>
+          {% for tech in technologies %}
+          <tr data-row data-levels="category-{{ tech.category|replace(' ', '-') }}{% for source in tech.sources %} source-{{ source|replace(' ', '-') }}{% endfor %}"
+              data-extra-search="{{ tech.assets|map(attribute='ip')|join(' ') }} {{ tech.sources|join(' ') }}">
+            <th scope="row"><a class="table-link tech-badge" href="#technology-{{ tech.id }}">{{ tech.name }}</a></th>
+            <td>{{ tech.category }}</td>
+            <td>{{ tech.vendors|join(', ') or '—' }}</td>
+            <td class="mono">{{ tech.versions|join(', ') or 'Unknown' }}</td>
+            <td class="numeric">{{ tech.asset_count }}</td>
+            <td class="tech-assets">{{ tech.assets|map(attribute='name')|join(', ') }}</td>
+            <td class="mono tech-endpoints">{{ tech.endpoints|join(', ') or '—' }}</td>
+          </tr>
+          {% else %}
+          <tr><td class="empty" colspan="7">No technologies detected in this scan.</td></tr>
+          {% endfor %}
+          <tr data-empty hidden><td class="empty" colspan="7">No technologies match the filters.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+{% for tech in technologies %}
+<section class="pane" id="technology-{{ tech.id }}" data-pane="technologies" aria-labelledby="title-technology-{{ tech.id }}">
+  <a class="back-link" href="#technologies"><span aria-hidden="true">←</span> All technologies</a>
+  <header class="page-header">
+    <div><h1 id="title-technology-{{ tech.id }}" tabindex="-1">{{ tech.name }}</h1>
+      <p>{{ tech.category }}{% if tech.vendors %} · {{ tech.vendors|join(', ') }}{% endif %}</p>
+    </div>
+    <span class="count">{{ tech.asset_count }} asset{{ 's' if tech.asset_count != 1 }}</span>
+  </header>
+  <section class="card version-card">
+    <header class="card-header">
+      <h2>Reported versions</h2>
+      <p>Distinct assets per CPE version. An asset may report several versions.</p>
+    </header>
+    <ul class="version-list">
+      {% for version, count in tech.versions.items() %}
+      <li><span class="mono">{{ version }}</span><progress value="{{ count }}" max="{{ tech.asset_count }}" aria-label="{{ version }}"></progress><strong>{{ count }}</strong></li>
+      {% endfor %}
+      {% if tech.unknown_count %}
+      <li><span class="muted">Unknown</span><progress value="{{ tech.unknown_count }}" max="{{ tech.asset_count }}" aria-label="Unknown"></progress><strong>{{ tech.unknown_count }}</strong></li>
+      {% endif %}
+    </ul>
+  </section>
+  <section class="card">
+    <header class="card-header">
+      <h2>Observations</h2>
+      <p>Text matches are hints. Follow the links to check the original evidence.</p>
+    </header>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Asset</th><th scope="col">Version</th><th scope="col">Source</th>
+          <th scope="col">Endpoint</th><th scope="col">Evidence</th></tr></thead>
+        <tbody>
+          {% for row in tech.observations %}
+          <tr>
+            <th scope="row"><a class="table-link" href="#asset-{{ row.asset.id }}">{{ row.asset.name }}</a>
+              <small class="row-meta">Asset {{ row.asset.id }}{% if row.asset.ip and row.asset.ip != row.asset.name %} · {{ row.asset.ip }}{% endif %}</small>
+            </th>
+            <td class="mono">{{ row.version or "Unknown" }}</td>
+            <td>{{ row.source }}{% if row.finding and row.finding.asset_inventory %} · Inventory{% endif %}</td>
+            <td class="mono">{{ endpoint(row.finding) if row.finding else "—" }}</td>
+            <td class="tech-evidence">
+              {% if row.finding %}
+              <a class="table-link" href="#{{ detail_id(row.asset, row.finding.plugin_id) }}">{{ row.finding.name or "Finding" }}{% if row.finding.plugin_id %} · #{{ row.finding.plugin_id }}{% endif %}</a>
+              {% endif %}
+              {% if row.evidence %}<small class="row-meta mono">{{ row.evidence }}</small>{% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</section>
+{% endfor %}
