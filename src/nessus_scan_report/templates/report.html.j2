@@ -1,6 +1,6 @@
 {%- macro severity(level) -%}
   {% if level is none %}<span class="muted">—</span>{% else %}
-  <span class="pill s{{ level }}"><i></i>{{ severities[level] }}</span>
+  <span class="pill severity-{{ level.name|lower }}"><i></i>{{ severities[level] }}</span>
   {% endif %}
 {%- endmacro -%}
 {%- macro endpoint(finding) -%}
@@ -112,14 +112,14 @@
             {% set active_segments = distribution|selectattr("count")|list %}
             <div class="donut" aria-hidden="true"{% if total %} style="--ring: conic-gradient(
               {%- for segment in active_segments -%}
-                var(--chart-{{ segment.level }}) {{ "%.6f"|format(segment.start) }}% {{ "%.6f"|format(segment.end) }}%{{ ', ' if not loop.last }}
+                var(--chart-{{ segment.level.name|lower }}) {{ "%.6f"|format(segment.start) }}% {{ "%.6f"|format(segment.end) }}%{{ ', ' if not loop.last }}
               {%- endfor -%}
               )"{% endif %}>
               <div><strong>{{ total }}</strong><span>Findings</span></div>
             </div>
             <ul class="legend">
               {% for segment in distribution if segment.level or segment.count %}
-              <li><i class="dot dot-{{ segment.level }}"></i><span>{{ severities[segment.level] }}</span><strong>{{ segment.count }}</strong></li>
+              <li><i class="dot dot-{{ segment.level.name|lower }}"></i><span>{{ severities[segment.level] }}</span><strong>{{ segment.count }}</strong></li>
               {% endfor %}
             </ul>
           </div>

@@ -58,7 +58,10 @@ Die Asset-Zahl beschreibt die Hosts im Export. Sie hängt vom Scanumfang, den Zu
 
 | Bestandteil | Aufgabe |
 | --- | --- |
-| `nessus_report.py` | CLI, XML-Import, Datenmodell, Aggregation und atomare Ausgabe. |
+| `nessus_core/models.py` und `enums.py` | Gemeinsames Datenmodell und Nessus-Schweregrade. |
+| `nessus_scan_parser` | Einlesen eines ausgewählten Reports aus einer Datei oder aus Bytes. |
+| `nessus_scan_report/views.py` | Gruppierung und Statistik für die Ansichten. |
+| `nessus_scan_report/nessus_report.py` | CLI, Template-Rendering und atomare Ausgabe. |
 | `report.html.j2` | Gemeinsames HTML-Template für Übersicht, Listen und Detailansichten. |
 | `report.css`, `report.js` | Layout, Navigation und lokale Filter. Der Generator bettet beide in die Ausgabe ein. |
 
@@ -72,7 +75,9 @@ Die Asset-Zahl beschreibt die Hosts im Export. Sie hängt vom Scanumfang, den Zu
 
 ## Entwicklung und Paketprüfung
 
-Die Pakete `nessus_scan_report`, `nessus_core`, `nessus_api_client` und `nessus_scan_parser` werden gemeinsam ausgeliefert. Der HTML-Generator verwendet weiterhin `parse_scan()` aus `nessus_report.py`. Der separate Parser und der API-Client sind für die lokale Reportgenerierung nicht erforderlich.
+Die Pakete `nessus_scan_report`, `nessus_core`, `nessus_api_client` und `nessus_scan_parser` werden gemeinsam ausgeliefert. Der HTML-Generator und `NessusXMLParser` verwenden dieselbe XML-Verarbeitung. Der Import von `parse_scan` aus `nessus_scan_report.nessus_report` bleibt möglich.
+
+**Umstellung des älteren Parsers** – `NessusXMLParser.parse(bytes)` und `parse_report(path)` liefern jetzt wie `nessus_scan_parser.parse_scan(path)` ein `Scan`-Objekt mit `scan.assets` und `asset.findings`. Die früheren Rückgabeformen `ParsedResult` und Dictionary entfallen. Die bisherige Metadatenklasse `Scan` heißt `ScanMetadata`. Bei mehreren Reports wählt `report_number` einen Lauf ab 1 aus. `Severity` verwendet die Nessus-Werte 0 bis 4 und zusätzlich `UNKNOWN` für unklare Angaben.
 
 ```bash
 uv run --locked python -m unittest discover -s tests -v
