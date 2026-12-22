@@ -14,7 +14,6 @@ requires-python = ">=3.14"
 dependencies = [
     "defusedxml>=0.7.1,<1",
     "jinja2>=3.1.6,<4",
-    "requests>=2.34.2",
 ]
 keywords = ["nessus", "reporting", "development", "security", "vulnerability", "scan"]
 
