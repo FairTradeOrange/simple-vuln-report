@@ -5,7 +5,7 @@ from collections import Counter, defaultdict
 from nessus_core.enums import SEVERITY_LABEL, VULNERABILITY_LEVELS, Severity
 from nessus_core.models import Asset, Finding, Scan
 from nessus_scan_report.remediation import remediation_view
-from nessus_scan_report.technologies import technology_view
+from nessus_scan_report.technologies import technology_groups, technology_view
 
 
 def asset_view(asset: Asset) -> dict:
@@ -99,6 +99,7 @@ def report_view(scan: Scan) -> dict:
         "assets": assets,
         "plugins": plugins,
         "technologies": technologies,
+        "tech_groups": technology_groups(technologies),
         "tech_categories": sorted({tech["category"] for tech in technologies}),
         "tech_sources": sorted({source for tech in technologies for source in tech["sources"]}),
         "remediation": remediation_view(scan),

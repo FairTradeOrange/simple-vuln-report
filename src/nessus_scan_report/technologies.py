@@ -95,6 +95,8 @@ class Observation:
 
 def parse_cpe(value: str) -> tuple[str, str, str, str] | None:
     """Extract inventory fields from CPE URI and formatted string bindings."""
+    # Nessus can append a display label to a CPE, even when no version is present.
+    value = value.partition("->")[0].strip()
     if value.startswith("cpe:/"):
         fields = [unquote(field) for field in value[5:].split(":", 4)]
     elif value.startswith("cpe:2.3:"):
@@ -120,9 +122,11 @@ def observations(asset: Asset):
                 continue
             part, vendor, product, version = parsed
             has_os |= part == "o"
-            name = product.replace("_", " ")
+            name = " ".join(product.replace("_", " ").split())
+            if not name:
+                continue
             if part == "a":
-                name = PRODUCTS.get(product.casefold(), name)
+                name = PRODUCTS.get(name.casefold().replace(" ", "_"), name)
             category = {"o": "Operating system", "h": "Hardware"}.get(part, CATEGORY.get(name, "Application"))
             if vendor.casefold() == "ietf":
                 category = "Standard"
@@ -146,17 +150,32 @@ def observations(asset: Asset):
                     break
 
 
+def product_label(name: str, rows: list[Observation]) -> str:
+    """Prefer a readable CPE label only when it names this product."""
+    if name not in CATEGORY:
+        for row in rows:
+            label = row.evidence.partition("->")[2].strip()
+            if label and label.casefold() in (name.casefold(), f"{row.vendor} {name}".casefold()):
+                return label
+    return name
+
+
 def technology_view(scan: Scan) -> list[dict]:
     groups = defaultdict(list)
+    names = {}
     for asset in scan.assets:
         for name, category, observation in observations(asset):
             # Keep unrelated, uncatalogued products from different vendors separate.
             vendor_key = "" if name in CATEGORY else observation.vendor.casefold()
-            groups[name, category, vendor_key].append(observation)
+            identity = name.casefold(), category, vendor_key
+            names.setdefault(identity, name)
+            groups[identity].append(observation)
 
     technologies = []
     used_ids = set()
-    for (name, category, _), rows in sorted(groups.items()):
+    for identity, rows in sorted(groups.items()):
+        name = names[identity]
+        _, category, _ = identity
         slug = re.sub("[^a-z0-9]+", "-", name.lower()).strip("-")[:64] or "product"
         key = slug
         suffix = 1
@@ -177,8 +196,8 @@ def technology_view(scan: Scan) -> list[dict]:
                 port = str(row.finding.port)
                 endpoints.add(port + "/" + row.finding.protocol if row.finding.protocol else port)
         technologies.append({
-            "id": key, "name": name, "category": category,
-            "vendors": sorted({row.vendor for row in rows if row.vendor}),
+            "id": key, "name": product_label(name, rows), "category": category,
+            "vendors": sorted({row.vendor.casefold(): row.vendor for row in rows if row.vendor}.values()),
             "versions": {v: len(ids) for v, ids in sorted(versions.items())},
             "unknown_count": len(assets) - len(known),
             "asset_count": len(assets),
@@ -188,3 +207,20 @@ def technology_view(scan: Scan) -> list[dict]:
             "observations": rows,
         })
     return sorted(technologies, key=lambda tech: (-tech["asset_count"], tech["name"].casefold()))
+
+
+def technology_groups(technologies: list[dict]) -> list[list[dict]]:
+    """Collapse shared deployments visually without pooling product evidence or versions."""
+    groups = defaultdict(list)
+    for tech in technologies:
+        if not tech["vendors"]:
+            # Text hints alone do not identify a common vendor.
+            groups[tech["id"]].append(tech)
+            continue
+        locations = frozenset(
+            (row.asset.id, row.finding.port if row.finding else None,
+             row.finding.protocol if row.finding else "")
+            for row in tech["observations"]
+        )
+        groups[frozenset(v.casefold() for v in tech["vendors"]), locations].append(tech)
+    return list(groups.values())

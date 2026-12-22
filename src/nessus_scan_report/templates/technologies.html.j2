@@ -1,7 +1,10 @@
 <section class="pane" id="technologies" data-pane="technologies" data-list aria-labelledby="technologies-title">
   <header class="page-header">
     <div><h1 id="technologies-title" tabindex="-1">Technology Overview</h1>
-      <p>Products and possible matches in the export. Open a technology to review its sources.</p>
+      <p>Open a product to review affected assets and evidence.</p>
+      {% if tech_groups|length < technologies|length %}
+      <p>Products sharing a vendor and the same endpoints on each asset are grouped. Search and CSV include individual products.</p>
+      {% endif %}
     </div>
     <span class="count">{{ technologies|length }} technologies</span>
   </header>
@@ -22,29 +25,46 @@
     </form>
     {% endif %}
     <div class="table-wrap">
-      <table>
+      <table class="tech-table">
         <thead><tr>
           <th scope="col">Technology</th><th scope="col">Category</th><th scope="col">Vendor</th>
           <th scope="col">Versions</th><th scope="col" class="numeric">Assets</th>
-          <th scope="col">Assets affected</th><th scope="col">Endpoints</th>
+          <th scope="col" hidden>Assets affected</th><th scope="col">Endpoints</th>
         </tr></thead>
+        {% for group in tech_groups %}
         <tbody>
-          {% for tech in technologies %}
+          {% if group|length > 1 %}
+          {% set first = group[0] %}
+          <tr class="tech-group">
+            <td>
+              <button type="button" aria-expanded="false" class="tech-toggle">{{ group|length }} products</button>
+              <small class="row-meta">{{ group[:2]|map(attribute='name')|join(', ') }}{{ ' …' if group|length > 2 }}</small>
+            </td>
+            <td data-label="Category">{{ first.category if group|map(attribute='category')|unique|list|length == 1 else 'Mixed' }}</td>
+            <td data-label="Vendor"><span>{{ first.vendors|join(', ') }}</span></td>
+            <td data-label="Versions" class="muted">Per product</td>
+            <td data-label="Assets" class="numeric">{{ first.asset_count }}</td>
+            <td hidden></td>
+            <td data-label="Endpoints" class="mono tech-endpoints"><span>{{ first.endpoints|join(', ') or '—' }}</span></td>
+          </tr>
+          {% endif %}
+          {% for tech in group %}
           <tr data-row data-levels="category-{{ tech.category|replace(' ', '-') }}{% for source in tech.sources %} source-{{ source|replace(' ', '-') }}{% endfor %}"
               data-extra-search="{{ tech.assets|map(attribute='ip')|join(' ') }} {{ tech.sources|join(' ') }}">
             <th scope="row"><a class="table-link tech-badge" href="#technology-{{ tech.id }}">{{ tech.name }}</a></th>
-            <td>{{ tech.category }}</td>
-            <td>{{ tech.vendors|join(', ') or '—' }}</td>
-            <td class="mono">{{ tech.versions|join(', ') or 'Unknown' }}</td>
-            <td class="numeric">{{ tech.asset_count }}</td>
-            <td class="tech-assets">{{ tech.assets|map(attribute='name')|join(', ') }}</td>
-            <td class="mono tech-endpoints">{{ tech.endpoints|join(', ') or '—' }}</td>
+            <td data-label="Category">{{ tech.category }}</td>
+            <td data-label="Vendor"><span>{{ tech.vendors|join(', ') or '—' }}</span></td>
+            <td data-label="Versions" class="mono"><span>{{ tech.versions|join(', ') or 'Unknown' }}</span></td>
+            <td data-label="Assets" class="numeric"><a class="table-link" href="#technology-{{ tech.id }}" aria-label="View affected assets for {{ tech.name }}">{{ tech.asset_count }}</a></td>
+            <td hidden>{{ tech.assets|map(attribute='name')|join(', ') }}</td>
+            <td data-label="Endpoints" class="mono tech-endpoints"><span>{{ tech.endpoints|join(', ') or '—' }}</span></td>
           </tr>
-          {% else %}
-          <tr><td class="empty" colspan="7">No technologies detected in this scan.</td></tr>
           {% endfor %}
-          <tr data-empty hidden><td class="empty" colspan="7">No technologies match the filters.</td></tr>
         </tbody>
+        {% else %}
+        <tbody><tr><td class="empty" colspan="6">No technologies detected in this scan.</td></tr></tbody>
+        {% endfor %}
+        <tbody><tr data-empty hidden><td class="empty" colspan="6">No technologies match the filters.</td></tr></tbody>
       </table>
     </div>
   </div>
@@ -73,18 +93,25 @@
       {% endif %}
     </ul>
   </section>
-  <section class="card">
+  <section class="card" data-list>
     <header class="card-header">
       <h2>Observations</h2>
       <p>Text matches are hints. Follow the links to check the original evidence.</p>
     </header>
+    {% if tech.observations|length > 10 %}
+    <form class="filters" data-filter hidden>
+      <label>Search observations<input type="search" placeholder="Asset, version or endpoint" data-search></label>
+      <button type="reset" class="button secondary">Reset</button>
+      <output data-result aria-live="polite"></output>
+    </form>
+    {% endif %}
     <div class="table-wrap">
       <table>
         <thead><tr><th scope="col">Asset</th><th scope="col">Version</th><th scope="col">Source</th>
           <th scope="col">Endpoint</th><th scope="col">Evidence</th></tr></thead>
         <tbody>
           {% for row in tech.observations %}
-          <tr>
+          <tr data-row>
             <th scope="row"><a class="table-link" href="#asset-{{ row.asset.id }}">{{ row.asset.name }}</a>
               <small class="row-meta">Asset {{ row.asset.id }}{% if row.asset.ip and row.asset.ip != row.asset.name %} · {{ row.asset.ip }}{% endif %}</small>
             </th>
@@ -99,6 +126,7 @@
             </td>
           </tr>
           {% endfor %}
+          <tr data-empty hidden><td class="empty" colspan="5">No observations match the search.</td></tr>
         </tbody>
       </table>
     </div>

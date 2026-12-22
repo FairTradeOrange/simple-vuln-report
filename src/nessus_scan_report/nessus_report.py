@@ -16,26 +16,33 @@ from nessus_scan_parser import parse_scan
 from nessus_scan_report.views import report_view
 
 
-def write_report(scan: Scan, output: Path) -> None:
-    environment = Environment(
-        loader=PackageLoader("nessus_scan_report", package_path=""),
-        autoescape=True,
-        undefined=StrictUndefined,
-        trim_blocks=True,
-        lstrip_blocks=True,
-    )
-    template = environment.get_template("templates/report.html.j2")
+_environment = Environment(
+    loader=PackageLoader("nessus_scan_report", package_path=""),
+    autoescape=True,
+    undefined=StrictUndefined,
+    trim_blocks=True,
+    lstrip_blocks=True,
+)
+
+
+def write_html(template_name: str, output: Path, **context) -> None:
+    """Render a packaged template and replace the destination only on success."""
+    template = _environment.get_template(template_name)
     temporary_path = None
     try:
         with NamedTemporaryFile(
             mode="w", encoding="utf-8", newline="\n", dir=output.parent, delete=False
         ) as stream:
             temporary_path = Path(stream.name)
-            stream.write(template.render(**report_view(scan)))
+            stream.write(template.render(**context))
         temporary_path.replace(output)
     finally:
         if temporary_path is not None:
             temporary_path.unlink(missing_ok=True)
+
+
+def write_report(scan: Scan, output: Path) -> None:
+    write_html("templates/report.html.j2", output, **report_view(scan))
 
 
 def main() -> int:

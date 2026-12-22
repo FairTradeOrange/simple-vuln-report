@@ -63,6 +63,12 @@ def main() -> None:
         subprocess.run([*command, "export", "1", "-o", stored], cwd=work, check=True)
         if stored.read_bytes() != output.read_bytes():
             raise AssertionError("HTML changed during SQLite round trip")
+        library = work / "public"
+        subprocess.run([*command, "publish", "--output", library], cwd=work, check=True)
+        if 'href="reports/scan-1.html"' not in (library / "index.html").read_text(encoding="utf-8"):
+            raise AssertionError("Library index is missing its report link")
+        if (library / "reports" / "scan-1.html").read_bytes() != output.read_bytes():
+            raise AssertionError("Published report differs from the direct export")
 
         subprocess.run(
             ["uv", "pip", "install", "--python", python, f"nessus-scan-report[api] @ {wheel.as_uri()}"],
